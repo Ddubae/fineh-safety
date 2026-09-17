@@ -379,16 +379,18 @@ body, .stApp { background-color: #F3F5F8; }
 }
 .date-bar {
     position: relative;
-    padding: 28px 0 18px 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    padding: 16px 16px 18px 16px;
     text-align: center;
     color: white !important;
     font-size: 23px;
     font-weight: 800;
 }
 .type-badge {
-    position: absolute;
-    top: 12px;
-    left: 14px;
+    align-self: flex-start;
     display: inline-block;
     padding: 8px 20px;
     border-radius: 999px;
@@ -398,6 +400,7 @@ body, .stApp { background-color: #F3F5F8; }
     letter-spacing: 0.4px;
     border: 1px solid rgba(255,255,255,0.6);
     background: rgba(0,0,0,0.22);
+    white-space: nowrap;
 }
 .info-row {
     display: flex;
