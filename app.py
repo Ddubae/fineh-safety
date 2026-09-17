@@ -382,12 +382,12 @@ body, .stApp { background-color: #F3F5F8; }
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 10px;
-    padding: 16px 16px 18px 16px;
+    gap: 8px;
+    padding: 10px 16px 20px 16px;
     text-align: center;
     color: white !important;
-    font-size: 23px;
-    font-weight: 800;
+    font-size: 28px;
+    font-weight: 900;
 }
 .type-badge {
     align-self: flex-start;
@@ -759,10 +759,10 @@ if all_records:
             ticktext=[str(y) for y in year_group["year"]],
             range=[-0.5, n_groups - 0.5]
         ),
-        yaxis=dict(title="", tickfont=dict(size=17), range=[0, max_bar_val * 1.35]),
-        legend=dict(font=dict(size=19), orientation="h", x=1.0, xanchor="right", y=1.15, yanchor="bottom"),
-        height=450,
-        margin=dict(t=100, b=10)
+        yaxis=dict(title="", tickfont=dict(size=17), range=[0, max_bar_val * 1.15]),
+        legend=dict(font=dict(size=19), orientation="h", x=1.0, xanchor="right", y=1.08, yanchor="bottom"),
+        height=420,
+        margin=dict(t=50, b=10)
     )
     st.plotly_chart(fig_bar, use_container_width=True)
 
