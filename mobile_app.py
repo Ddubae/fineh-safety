@@ -617,6 +617,7 @@ def build_mobile_card_html(rec, idx):
     html.append('<div class="m-card-body">')
     html.append('<div class="m-field"><div class="m-field-label">📍 장소</div><div class="m-field-value">' + rec["location"] + '</div></div>')
     html.append('<div class="m-field"><div class="m-field-label">📝 내용</div><div class="m-field-value">' + content_display + '</div></div>')
+    html.append('<div class="m-field-label">🛡️ 예방대책</div>')
     html.append('<div class="m-tip-box">⚠️ ' + tip_info["tip"] + '</div>')
     html.append('<div class="m-law-box">📌 ' + tip_info["law"] + '</div>')
     html.append('</div>')
