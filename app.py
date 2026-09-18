@@ -553,12 +553,12 @@ body, .stApp { background-color: #F3F5F8; }
     font-weight: 900;
 }
 .section-title {
-    font-size: 25px;
+    font-size: 36px;
     font-weight: 800;
     color: #0B2545;
     margin: 32px 0 16px 0;
-    padding-left: 4px;
-    border-left: 6px solid #0B2545;
+    padding-left: 10px;
+    border-left: 8px solid #0B2545;
 }
 
 .top3-wrap {
