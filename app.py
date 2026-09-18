@@ -382,12 +382,14 @@ body, .stApp { background-color: #F3F5F8; }
     display: flex;
     flex-direction: column;
     align-items: center;
+    justify-content: center;
     gap: 8px;
     padding: 10px 16px 20px 16px;
     text-align: center;
     color: white !important;
-    font-size: 28px;
+    font-size: 30px;
     font-weight: 900;
+    line-height: 1.2;
 }
 .type-badge {
     align-self: flex-start;
