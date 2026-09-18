@@ -301,6 +301,10 @@ header {visibility: hidden;}
 [data-testid="stToolbar"] {display: none;}
 [data-testid="stDecoration"] {display: none;}
 
+/* [수정 A] 기기 다크모드/강제 다크테마로 인해 커스텀 요소 글자색이 흰색으로 뒤집히는 것을 원천 차단 */
+:root { color-scheme: light only; }
+html, body, .stApp { color-scheme: light; }
+
 .block-container {
     padding-top: 0rem;
     padding-bottom: 6.5rem;
@@ -330,12 +334,12 @@ body, .stApp { background-color: #EEF1F6; }
     font-size: 22px;
 }
 .app-bar-text { flex: 1; }
-.app-bar-title { color: white; font-size: 18px; font-weight: 800; letter-spacing: -0.3px; }
-.app-bar-sub { color: #BFD0EA; font-size: 12.5px; font-weight: 500; margin-top: 2px; }
+.app-bar-title { color: white !important; font-size: 18px; font-weight: 800; letter-spacing: -0.3px; }
+.app-bar-sub { color: #BFD0EA !important; font-size: 12.5px; font-weight: 500; margin-top: 2px; }
 .app-bar-live {
     display: flex; align-items: center; gap: 5px;
     background: rgba(198,40,40,0.85);
-    color: white; font-size: 11px; font-weight: 800;
+    color: white !important; font-size: 11px; font-weight: 800;
     padding: 5px 10px; border-radius: 999px;
 }
 .live-dot {
@@ -365,7 +369,7 @@ body, .stApp { background-color: #EEF1F6; }
     align-items: center;
     justify-content: center;
     background: #C62828;
-    color: white;
+    color: white !important;
     font-size: 12px;
     font-weight: 800;
     white-space: nowrap;
@@ -386,7 +390,7 @@ body, .stApp { background-color: #EEF1F6; }
     display: inline-block;
     padding-left: 100%;
     animation: m-scroll 60s linear infinite;
-    color: #F2C744;
+    color: #F2C744 !important;
     font-size: 13px;
     font-weight: 600;
     line-height: 40px;
@@ -397,24 +401,34 @@ body, .stApp { background-color: #EEF1F6; }
 .m-section-title {
     font-size: 18px;
     font-weight: 800;
-    color: #0B2545;
+    color: #0B2545 !important;
     margin: 22px 2px 12px 2px;
     padding-left: 10px;
     border-left: 5px solid #C62828;
 }
 
-/* 정의 아코디언 */
+/* [수정 A] 정의 아코디언 - 헤더/본문 글자색 강제 지정 */
 [data-testid="stExpander"] {
     border: none !important;
     border-radius: 14px !important;
     overflow: hidden;
     box-shadow: 0 2px 10px rgba(15,30,60,0.07);
     margin-bottom: 6px;
-    background: white;
+    background: white !important;
 }
-.m-def-item { font-size: 14px; font-weight: 700; color: #222; line-height: 1.7; margin-bottom: 6px; }
+[data-testid="stExpander"] summary,
+[data-testid="stExpander"] summary p,
+[data-testid="stExpander"] summary span {
+    color: #0B2545 !important;
+    font-weight: 800 !important;
+}
+[data-testid="stExpander"] > div,
+[data-testid="stExpander"] * {
+    color: #1A1D21 !important;
+}
+.m-def-item { font-size: 14px; font-weight: 700; color: #222 !important; line-height: 1.7; margin-bottom: 6px; }
 .m-def-badge {
-    display: inline-block; background: #0B2545; color: white; font-weight: 800;
+    display: inline-block; background: #0B2545; color: white !important; font-weight: 800;
     font-size: 11px; padding: 2px 8px; border-radius: 999px; margin-right: 8px;
 }
 
@@ -439,30 +453,39 @@ body, .stApp { background-color: #EEF1F6; }
     overflow: hidden;
     border: 1px solid #E7EAEE;
 }
+
+/* [수정 B] 배지와 날짜가 겹치지 않도록 절대배치를 없애고 세로로 쌓는 정상 흐름 레이아웃으로 변경 */
 .m-card-head {
     position: relative;
-    padding: 34px 16px 16px 16px;
+    padding: 16px 16px 18px 16px;
     text-align: center;
     color: white !important;
 }
-.m-badge {
-    position: absolute; top: 12px; left: 12px;
-    padding: 5px 12px; border-radius: 999px;
-    color: white; font-size: 12px; font-weight: 800;
-    background: rgba(0,0,0,0.28);
-    border: 1px solid rgba(255,255,255,0.5);
+.m-card-head-top {
+    display: flex;
+    justify-content: flex-start;
+    margin-bottom: 12px;
 }
-.m-date { font-size: 17px; font-weight: 900; line-height: 1.3; }
+.m-badge {
+    position: static;
+    display: inline-block;
+    padding: 5px 12px; border-radius: 999px;
+    color: white !important; font-size: 12px; font-weight: 800;
+    background: rgba(0,0,0,0.30);
+    border: 1px solid rgba(255,255,255,0.5);
+    white-space: nowrap;
+}
+.m-date { font-size: 17px; font-weight: 900; line-height: 1.3; color: white !important; }
 
 .m-card-body { padding: 14px 16px 4px 16px; }
 .m-field { margin-bottom: 12px; }
-.m-field-label { font-size: 11.5px; font-weight: 800; color: #7A8699; margin-bottom: 3px; letter-spacing: 0.2px; }
-.m-field-value { font-size: 14.5px; font-weight: 600; color: #1a1a1a; line-height: 1.55; }
+.m-field-label { font-size: 11.5px; font-weight: 800; color: #7A8699 !important; margin-bottom: 3px; letter-spacing: 0.2px; }
+.m-field-value { font-size: 14.5px; font-weight: 600; color: #1a1a1a !important; line-height: 1.55; }
 .m-tip-box, .m-law-box {
     border-radius: 10px; padding: 10px 12px; font-size: 13px; font-weight: 700; line-height: 1.5; margin-bottom: 10px;
 }
-.m-tip-box { background: #FFF8E1; color: #8A6D00; }
-.m-law-box { background: #EAF1FB; color: #1B3B6F; }
+.m-tip-box { background: #FFF8E1; color: #8A6D00 !important; }
+.m-law-box { background: #EAF1FB; color: #1B3B6F !important; }
 
 .m-detail-btn {
     display: block;
@@ -485,13 +508,14 @@ body, .stApp { background-color: #EEF1F6; }
     box-shadow: 0 3px 10px rgba(15,30,60,0.08);
     padding: 14px 8px; text-align: center;
 }
-.m-stat-label { font-size: 11.5px; font-weight: 700; color: #667; margin-bottom: 5px; }
+.m-stat-label { font-size: 11.5px; font-weight: 700; color: #667 !important; margin-bottom: 5px; }
 .m-stat-value { font-size: 22px; font-weight: 900; }
 
-/* 순위 카드 */
-.m-top-wrap { background: white; border-radius: 14px; padding: 16px; box-shadow: 0 3px 10px rgba(15,30,60,0.08); margin-bottom: 16px; }
-.m-top-title { font-size: 15px; font-weight: 800; color: #0B2545; margin-bottom: 10px; }
+/* [수정 C] 순위(TOP3) 카드 - 글자색 명시적으로 강제 지정 */
+.m-top-wrap { background: white !important; border-radius: 14px; padding: 16px; box-shadow: 0 3px 10px rgba(15,30,60,0.08); margin-bottom: 16px; }
+.m-top-title { font-size: 15px; font-weight: 800; color: #0B2545 !important; margin-bottom: 10px; }
 .m-top-item-head { display: flex; justify-content: space-between; font-size: 13.5px; font-weight: 700; margin-bottom: 4px; }
+.m-top-item-head span { color: #1A1D21 !important; }
 .m-top-bar-bg { background: #EEF0F3; border-radius: 6px; height: 14px; overflow: hidden; }
 .m-top-bar-fill { height: 100%; border-radius: 6px; }
 .m-top-item { margin-bottom: 12px; }
@@ -503,15 +527,29 @@ body, .stApp { background-color: #EEF1F6; }
     background: white; border-radius: 12px;
     padding: 12px 14px; margin-bottom: 8px;
     box-shadow: 0 2px 6px rgba(15,30,60,0.06);
+    overflow: visible;
 }
 .m-list-stripe { width: 5px; border-radius: 4px; flex-shrink: 0; }
-.m-list-main { flex: 1; min-width: 0; }
-.m-list-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; }
-.m-list-date { font-size: 12px; font-weight: 800; color: #555; }
-.m-list-type { font-size: 11px; font-weight: 800; padding: 2px 8px; border-radius: 999px; color: white; }
-.m-list-loc { font-size: 13px; font-weight: 700; color: #0B2545; margin-bottom: 3px; }
-.m-list-content { font-size: 12.5px; color: #444; line-height: 1.5; word-break: keep-all; }
-.m-list-link { font-size: 11.5px; font-weight: 800; color: #0B2545; text-decoration: none; white-space: nowrap; align-self: center; }
+.m-list-main { flex: 1; min-width: 0; overflow: visible; }
+.m-list-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; flex-wrap: wrap; gap: 6px; }
+.m-list-date { font-size: 12px; font-weight: 800; color: #555 !important; }
+
+/* [수정 D] 리스트 유형 배지 하단 잘림 방지: line-height/padding 상향 및 overflow 허용 */
+.m-list-type {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 800;
+    line-height: 1.6 !important;
+    padding: 4px 9px !important;
+    border-radius: 999px;
+    color: white !important;
+    white-space: nowrap;
+    overflow: visible !important;
+    vertical-align: middle;
+}
+.m-list-loc { font-size: 13px; font-weight: 700; color: #0B2545 !important; margin-bottom: 3px; }
+.m-list-content { font-size: 12.5px; color: #444 !important; line-height: 1.5; word-break: keep-all; }
+.m-list-link { font-size: 11.5px; font-weight: 800; color: #0B2545 !important; text-decoration: none; white-space: nowrap; align-self: center; }
 
 /* 하단 고정 바 */
 .m-bottom-bar {
@@ -520,10 +558,22 @@ body, .stApp { background-color: #EEF1F6; }
     box-shadow: 0 -4px 14px rgba(0,0,0,0.08);
     padding: 10px 16px calc(10px + env(safe-area-inset-bottom, 0px)) 16px;
 }
-.m-bottom-info { text-align: center; font-size: 11px; color: #8894A6; margin-bottom: 6px; }
+.m-bottom-info { text-align: center; font-size: 11px; color: #8894A6 !important; margin-bottom: 6px; }
 </style>
 """
 st.markdown(mobile_css, unsafe_allow_html=True)
+
+# ------------------------------------------------------------------
+# [수정 E] 차트 터치 시 확대/이동/편집 방지용 공통 config
+# ------------------------------------------------------------------
+CHART_CONFIG = {
+    "staticPlot": True,
+    "displayModeBar": False,
+    "scrollZoom": False,
+    "doubleClick": False,
+    "showTips": False,
+    "responsive": True,
+}
 
 # ------------------------------------------------------------------
 # 통계용 전체 데이터 수집을 화면 그리기와 동시에 백그라운드에서 시작
@@ -617,7 +667,8 @@ def build_mobile_card_html(rec, idx):
     html = []
     html.append('<div class="m-card">')
     html.append('<div class="m-card-head" style="background:' + bg + ';">')
-    html.append('<span class="m-badge" style="background:' + type_color + ';">' + acc_type + '</span>')
+    # [수정 B] 배지를 별도의 상단 행(top row)에 넣어 날짜와 절대 겹치지 않게 함
+    html.append('<div class="m-card-head-top"><span class="m-badge" style="background:' + type_color + ';">' + acc_type + '</span></div>')
     html.append('<div class="m-date">' + date_display + '</div>')
     html.append('</div>')
     html.append('<div class="m-card-body">')
@@ -731,9 +782,11 @@ if all_records:
         yaxis=dict(title="", tickfont=dict(size=10), range=[0, max_bar_val * 1.25]),
         legend=dict(font=dict(size=11), orientation="h", x=0.5, xanchor="center", y=-0.14, yanchor="top"),
         height=280,
-        margin=dict(t=20, b=10, l=10, r=10)
+        margin=dict(t=20, b=10, l=10, r=10),
+        dragmode=False
     )
-    st.plotly_chart(fig_bar, use_container_width=True)
+    # [수정 E] 터치 시 확대/드래그/편집 불가하도록 config 적용
+    st.plotly_chart(fig_bar, use_container_width=True, config=CHART_CONFIG)
 
     top3 = type_counts_recent.head(3)
     max_val = int(top3.iloc[0]) if len(top3) > 0 else 1
@@ -769,7 +822,8 @@ if all_records:
         height=340,
         margin=dict(t=10, b=10, l=10, r=10)
     )
-    st.plotly_chart(fig_pie, use_container_width=True)
+    # [수정 E] 파이차트도 동일하게 터치 상호작용 차단
+    st.plotly_chart(fig_pie, use_container_width=True, config=CHART_CONFIG)
 
     st.markdown('<div class="m-section-title">📋 최근 3년 중대재해 사망사례 전체 목록</div>', unsafe_allow_html=True)
 
