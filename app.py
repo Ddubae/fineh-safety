@@ -30,48 +30,45 @@ st.markdown(NOTRANSLATE_SCRIPT, unsafe_allow_html=True)
 
 # ------------------------------------------------------------------
 # PC-모바일 하이브리드 사이즈닝
-# (PC 레이아웃/폰트 비율을 그대로 유지한 채 화면폭에 맞춰 zoom으로 축소)
+# (모바일에서는 뷰포트를 PC 기준폭(1200px)으로 강제 지정 -> PC 화면을 그대로
+#  화면 크기에 맞춰 통째로 축소해서 보여줌. PC(가로 900px 이상)는 절대 건드리지 않음)
 # ------------------------------------------------------------------
 MOBILE_SCALE_SCRIPT = """
 <script>
 (function() {
-    var BASE_WIDTH = 1200;   // 데스크톱 기준 폭(px)
-    var MIN_SCALE = 0.34;
-    var MAX_SCALE = 1;
+    var BASE_WIDTH = 1200;   // PC 기준 화면 폭(px)
 
-    function applyScale() {
+    function applyDesktopViewport() {
         try {
             var doc = window.parent.document;
-            var container = doc.querySelector('[data-testid="stMainBlockContainer"]')
-                          || doc.querySelector('.main .block-container');
-            if (!container) return;
-
             var vw = window.parent.innerWidth;
+
+            var vp = doc.querySelector('meta[name="viewport"]');
+            if (!vp) {
+                vp = doc.createElement('meta');
+                vp.setAttribute('name', 'viewport');
+                doc.head.appendChild(vp);
+            }
 
             if (vw < 900) {
                 var scale = vw / BASE_WIDTH;
-                if (scale < MIN_SCALE) scale = MIN_SCALE;
-                if (scale > MAX_SCALE) scale = MAX_SCALE;
-
-                container.style.zoom = scale;
-                container.style.width = (100 / scale) + '%';
-                container.style.maxWidth = (100 / scale) + '%';
-
-                var hblocks = doc.querySelectorAll('[data-testid="stHorizontalBlock"]');
-                hblocks.forEach(function(el){ el.style.flexWrap = 'nowrap'; });
+                vp.setAttribute(
+                    'content',
+                    'width=' + BASE_WIDTH + ', initial-scale=' + scale +
+                    ', minimum-scale=' + scale + ', maximum-scale=3, user-scalable=yes'
+                );
             } else {
-                container.style.zoom = '';
-                container.style.width = '';
-                container.style.maxWidth = '';
+                vp.setAttribute('content', 'width=device-width, initial-scale=1');
             }
         } catch (e) {}
     }
 
-    window.parent.addEventListener('resize', applyScale);
-    window.parent.addEventListener('orientationchange', applyScale);
-    setTimeout(applyScale, 300);
-    setTimeout(applyScale, 1000);
-    setInterval(applyScale, 2000);
+    window.parent.addEventListener('resize', applyDesktopViewport);
+    window.parent.addEventListener('orientationchange', applyDesktopViewport);
+    applyDesktopViewport();
+    setTimeout(applyDesktopViewport, 300);
+    setTimeout(applyDesktopViewport, 1000);
+    setTimeout(applyDesktopViewport, 2500);
 })();
 </script>
 """
