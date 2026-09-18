@@ -1,4 +1,5 @@
 import streamlit as st
+import streamlit.components.v1 as components
 import pandas as pd
 import requests
 import re
@@ -26,6 +27,55 @@ NOTRANSLATE_SCRIPT = """
 </script>
 """
 st.markdown(NOTRANSLATE_SCRIPT, unsafe_allow_html=True)
+
+# ------------------------------------------------------------------
+# PC-모바일 하이브리드 사이즈닝
+# (PC 레이아웃/폰트 비율을 그대로 유지한 채 화면폭에 맞춰 zoom으로 축소)
+# ------------------------------------------------------------------
+MOBILE_SCALE_SCRIPT = """
+<script>
+(function() {
+    var BASE_WIDTH = 1200;   // 데스크톱 기준 폭(px)
+    var MIN_SCALE = 0.34;
+    var MAX_SCALE = 1;
+
+    function applyScale() {
+        try {
+            var doc = window.parent.document;
+            var container = doc.querySelector('[data-testid="stMainBlockContainer"]')
+                          || doc.querySelector('.main .block-container');
+            if (!container) return;
+
+            var vw = window.parent.innerWidth;
+
+            if (vw < 900) {
+                var scale = vw / BASE_WIDTH;
+                if (scale < MIN_SCALE) scale = MIN_SCALE;
+                if (scale > MAX_SCALE) scale = MAX_SCALE;
+
+                container.style.zoom = scale;
+                container.style.width = (100 / scale) + '%';
+                container.style.maxWidth = (100 / scale) + '%';
+
+                var hblocks = doc.querySelectorAll('[data-testid="stHorizontalBlock"]');
+                hblocks.forEach(function(el){ el.style.flexWrap = 'nowrap'; });
+            } else {
+                container.style.zoom = '';
+                container.style.width = '';
+                container.style.maxWidth = '';
+            }
+        } catch (e) {}
+    }
+
+    window.parent.addEventListener('resize', applyScale);
+    window.parent.addEventListener('orientationchange', applyScale);
+    setTimeout(applyScale, 300);
+    setTimeout(applyScale, 1000);
+    setInterval(applyScale, 2000);
+})();
+</script>
+"""
+components.html(MOBILE_SCALE_SCRIPT, height=0, width=0)
 
 # ------------------------------------------------------------------
 # 상수 / API 설정
@@ -586,43 +636,6 @@ body, .stApp { background-color: #F3F5F8; }
     font-size: 14px;
     white-space: nowrap;
     display: inline-block;
-}
-
-/* ------------------------------------------------------------------
-   모바일 반응형 (PC-모바일 하이브리드)
------------------------------------------------------------------- */
-@media (max-width: 768px) {
-    .main-title { font-size: 26px; }
-    .main-desc-bar { font-size: 16px; padding: 10px 14px; }
-    .definition-box { padding: 14px 16px; }
-    .definition-title { font-size: 19px; }
-    .definition-item { font-size: 15px; line-height: 1.6; }
-    .definition-badge { font-size: 12px; padding: 2px 8px; }
-
-    .ticker-label { font-size: 16px; padding: 10px 14px; }
-    .ticker-move { font-size: 15px; }
-
-    .date-bar { min-height: 100px; padding: 12px 12px; }
-    .type-badge { font-size: 13px; padding: 6px 14px; top: 10px; left: 10px; }
-    .date-text { font-size: 21px; }
-
-    .info-label { width: 58px; min-width: 58px; font-size: 13.5px; padding: 8px 2px; }
-    .info-value { font-size: 14.5px; padding: 8px 10px; min-height: 36px; }
-    .row-content .info-value { min-height: 64px; }
-    .tip-text { font-size: 13.5px; }
-    .law-text { font-size: 13px; }
-    .detail-btn { font-size: 14px; padding: 8px 18px; }
-
-    .stat-label { font-size: 15px; }
-    .stat-value { font-size: 26px; }
-    .section-title { font-size: 19px; margin: 22px 0 12px 0; }
-
-    .top3-title { font-size: 18px; }
-    .top3-item-head { font-size: 15px; }
-
-    .full-table { font-size: 13px; }
-    .full-table th, .full-table td { padding: 6px 4px; }
-    .full-table .detail-link { font-size: 11px; padding: 4px 8px; }
 }
 </style>
 """
