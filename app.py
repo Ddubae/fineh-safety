@@ -132,6 +132,18 @@ TYPE_SAFETY_TIPS = {
 DATE_GRADIENT = ["#7A0000", "#B71C1C", "#D32F2F", "#EF5350", "#FFAB91", "#FFE0DC"]
 
 # ------------------------------------------------------------------
+# 차트 고정용 설정 (드래그/줌/편집 방지)
+# ------------------------------------------------------------------
+CHART_CONFIG = {
+    "staticPlot": True,
+    "displayModeBar": False,
+    "scrollZoom": False,
+    "doubleClick": False,
+    "showTips": False,
+    "responsive": True,
+}
+
+# ------------------------------------------------------------------
 # 텍스트 정제 / 파싱 유틸
 # ------------------------------------------------------------------
 IMG_TAG_RE = re.compile(r"!\[.*?\]\(.*?\)|<img[^>]*>", re.IGNORECASE)
@@ -840,7 +852,7 @@ if all_records:
         height=420,
         margin=dict(t=50, b=10)
     )
-    st.plotly_chart(fig_bar, use_container_width=True)
+    st.plotly_chart(fig_bar, use_container_width=True, config=CHART_CONFIG)
 
     col_top3, col_pie = st.columns([1, 2])
 
@@ -884,7 +896,7 @@ if all_records:
             height=450,
             margin=dict(t=40, b=60, l=20, r=140)
         )
-        st.plotly_chart(fig_pie, use_container_width=True)
+        st.plotly_chart(fig_pie, use_container_width=True, config=CHART_CONFIG)
 
     st.markdown('<div class="section-title">📋 최근 3년 중대재해 사망사례 전체 목록</div>', unsafe_allow_html=True)
 
