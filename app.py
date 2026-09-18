@@ -10,6 +10,24 @@ import plotly.express as px
 st.set_page_config(page_title="중대재해 발생 알리미", layout="wide")
 
 # ------------------------------------------------------------------
+# 자동 번역 방지
+# ------------------------------------------------------------------
+NOTRANSLATE_SCRIPT = """
+<script>
+(function() {
+    var meta = document.createElement('meta');
+    meta.name = "google";
+    meta.content = "notranslate";
+    document.getElementsByTagName('head')[0].appendChild(meta);
+    document.documentElement.setAttribute('translate', 'no');
+    document.documentElement.classList.add('notranslate');
+    document.body.classList.add('notranslate');
+})();
+</script>
+"""
+st.markdown(NOTRANSLATE_SCRIPT, unsafe_allow_html=True)
+
+# ------------------------------------------------------------------
 # 상수 / API 설정
 # ------------------------------------------------------------------
 SERVICE_KEY = "T4APyBUBFn%2FQpdNdPzL7RIdfy34G5KRx%2FbiB5OOtONuR8Uhm3o1OMPChOI4V8T%2B5r8GHs7Orr27C6FCDhHClSg%3D%3D"
@@ -253,7 +271,6 @@ def fetch_latest(n=6):
 
 @st.cache_data(ttl=1800)
 def fetch_all_for_stats(rows=500):
-    # 1페이지를 먼저 가져와서 총 건수를 확인
     items0, total = fetch_page(1, rows)
     all_records = [parse_record(it) for it in items0]
 
@@ -266,7 +283,6 @@ def fetch_all_for_stats(rows=500):
         items, _ = fetch_page(p, rows)
         return [parse_record(it) for it in items]
 
-    # 나머지 페이지는 동시에(병렬로) 요청해서 대기 시간을 줄임
     with concurrent.futures.ThreadPoolExecutor(max_workers=8) as executor:
         for result in executor.map(_fetch, remaining_pages):
             all_records.extend(result)
@@ -293,7 +309,7 @@ body, .stApp { background-color: #F3F5F8; }
     color: white;
     padding: 14px 22px;
     border-radius: 10px;
-    font-size: 22px;
+    font-size: 23px;
     font-weight: 700;
     margin-bottom: 16px;
     box-shadow: 0 3px 10px rgba(11,37,69,0.25);
@@ -315,7 +331,7 @@ body, .stApp { background-color: #F3F5F8; }
     margin-bottom: 14px;
 }
 .definition-item {
-    font-size: 19px;
+    font-size: 20px;
     font-weight: 800;
     color: #222;
     line-height: 1.8;
@@ -344,7 +360,7 @@ body, .stApp { background-color: #F3F5F8; }
     flex-shrink: 0;
     background: #C62828;
     color: #FFFFFF;
-    font-size: 22px;
+    font-size: 23px;
     font-weight: 900;
     padding: 18px 26px;
     display: flex;
@@ -364,7 +380,7 @@ body, .stApp { background-color: #F3F5F8; }
     padding-left: 100%;
     animation: ticker-scroll 85s linear infinite;
     color: #F2C744;
-    font-size: 21px;
+    font-size: 22px;
     font-weight: 700;
     letter-spacing: 0.2px;
 }
@@ -386,29 +402,31 @@ body, .stApp { background-color: #F3F5F8; }
 .date-bar {
     position: relative;
     display: flex;
-    flex-direction: column;
     align-items: center;
-    padding: 14px 16px 16px 16px;
+    justify-content: center;
+    min-height: 140px;
+    padding: 16px 20px;
     text-align: center;
     color: white !important;
 }
 .type-badge {
-    align-self: flex-start;
+    position: absolute;
+    top: 14px;
+    left: 16px;
     display: inline-block;
-    padding: 6px 16px;
+    padding: 10px 22px;
     border-radius: 999px;
     color: white;
-    font-size: 15px;
-    font-weight: 800;
+    font-size: 20px;
+    font-weight: 900;
     letter-spacing: 0.4px;
     border: 1px solid rgba(255,255,255,0.6);
-    background: rgba(0,0,0,0.22);
+    background: rgba(0,0,0,0.25);
     white-space: nowrap;
-    line-height: 1.4;
-    margin-bottom: 12px;
+    line-height: 1.3;
 }
 .date-text {
-    font-size: 28px;
+    font-size: 34px;
     font-weight: 900;
     line-height: 1.25;
 }
@@ -417,12 +435,12 @@ body, .stApp { background-color: #F3F5F8; }
     border-bottom: 1px solid #EEF0F3;
 }
 .info-label {
-    width: 84px;
-    min-width: 84px;
+    width: 90px;
+    min-width: 90px;
     background: #0B2545;
     color: white;
     font-weight: 700;
-    font-size: 17px;
+    font-size: 19px;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -431,9 +449,9 @@ body, .stApp { background-color: #F3F5F8; }
 }
 .info-value {
     flex: 1;
-    padding: 13px 16px;
-    font-size: 18px;
-    line-height: 1.55;
+    padding: 14px 18px;
+    font-size: 21px;
+    line-height: 1.6;
     color: #1a1a1a;
     display: flex;
     align-items: center;
@@ -441,16 +459,16 @@ body, .stApp { background-color: #F3F5F8; }
     text-align: center;
     min-height: 46px;
 }
-.row-content .info-value { min-height: 78px; }
+.row-content .info-value { min-height: 86px; }
 .row-tip .info-value { background: #FFF8E1; }
 .row-law .info-value { background: #EAF1FB; }
 .tip-text {
-    font-size: 17px;
+    font-size: 19px;
     font-weight: 700;
     color: #8A6D00;
 }
 .law-text {
-    font-size: 16.5px;
+    font-size: 18.5px;
     font-weight: 700;
     color: #1B3B6F;
 }
@@ -463,11 +481,11 @@ body, .stApp { background-color: #F3F5F8; }
     display: inline-block;
     background: #0B2545;
     color: white !important;
-    padding: 9px 20px;
+    padding: 10px 22px;
     border-radius: 8px;
     text-decoration: none;
     font-weight: 700;
-    font-size: 15px;
+    font-size: 16px;
 }
 
 .stat-box {
@@ -475,13 +493,13 @@ body, .stApp { background-color: #F3F5F8; }
     padding: 10px;
 }
 .stat-label {
-    font-size: 19px;
+    font-size: 20px;
     font-weight: 700;
     color: #333;
     margin-bottom: 6px;
 }
 .stat-value {
-    font-size: 38px;
+    font-size: 40px;
     font-weight: 900;
 }
 .section-title {
@@ -511,7 +529,7 @@ body, .stApp { background-color: #F3F5F8; }
 .top3-item-head {
     display: flex;
     justify-content: space-between;
-    font-size: 19px;
+    font-size: 20px;
     font-weight: 700;
     margin-bottom: 5px;
 }
@@ -535,7 +553,7 @@ body, .stApp { background-color: #F3F5F8; }
 .full-table {
     width: 100%;
     border-collapse: collapse;
-    font-size: 18px;
+    font-size: 19px;
 }
 .full-table th {
     position: sticky;
@@ -544,7 +562,7 @@ body, .stApp { background-color: #F3F5F8; }
     color: white;
     text-align: center;
     padding: 12px 8px;
-    font-size: 18px;
+    font-size: 19px;
     white-space: nowrap;
 }
 .full-table td {
@@ -574,35 +592,35 @@ body, .stApp { background-color: #F3F5F8; }
    모바일 반응형 (PC-모바일 하이브리드)
 ------------------------------------------------------------------ */
 @media (max-width: 768px) {
-    .main-title { font-size: 24px; }
-    .main-desc-bar { font-size: 15px; padding: 10px 14px; }
+    .main-title { font-size: 26px; }
+    .main-desc-bar { font-size: 16px; padding: 10px 14px; }
     .definition-box { padding: 14px 16px; }
-    .definition-title { font-size: 18px; }
-    .definition-item { font-size: 14px; line-height: 1.6; }
+    .definition-title { font-size: 19px; }
+    .definition-item { font-size: 15px; line-height: 1.6; }
     .definition-badge { font-size: 12px; padding: 2px 8px; }
 
-    .ticker-label { font-size: 15px; padding: 10px 14px; }
-    .ticker-move { font-size: 14px; }
+    .ticker-label { font-size: 16px; padding: 10px 14px; }
+    .ticker-move { font-size: 15px; }
 
-    .date-bar { padding: 10px 10px 12px 10px; }
-    .type-badge { font-size: 12px; padding: 5px 12px; margin-bottom: 8px; }
-    .date-text { font-size: 19px; }
+    .date-bar { min-height: 100px; padding: 12px 12px; }
+    .type-badge { font-size: 13px; padding: 6px 14px; top: 10px; left: 10px; }
+    .date-text { font-size: 21px; }
 
-    .info-label { width: 56px; min-width: 56px; font-size: 12.5px; padding: 8px 2px; }
-    .info-value { font-size: 13.5px; padding: 8px 10px; min-height: 36px; }
-    .row-content .info-value { min-height: 60px; }
-    .tip-text { font-size: 12.5px; }
-    .law-text { font-size: 12px; }
-    .detail-btn { font-size: 13px; padding: 7px 16px; }
+    .info-label { width: 58px; min-width: 58px; font-size: 13.5px; padding: 8px 2px; }
+    .info-value { font-size: 14.5px; padding: 8px 10px; min-height: 36px; }
+    .row-content .info-value { min-height: 64px; }
+    .tip-text { font-size: 13.5px; }
+    .law-text { font-size: 13px; }
+    .detail-btn { font-size: 14px; padding: 8px 18px; }
 
-    .stat-label { font-size: 14px; }
-    .stat-value { font-size: 24px; }
-    .section-title { font-size: 18px; margin: 22px 0 12px 0; }
+    .stat-label { font-size: 15px; }
+    .stat-value { font-size: 26px; }
+    .section-title { font-size: 19px; margin: 22px 0 12px 0; }
 
-    .top3-title { font-size: 17px; }
-    .top3-item-head { font-size: 14px; }
+    .top3-title { font-size: 18px; }
+    .top3-item-head { font-size: 15px; }
 
-    .full-table { font-size: 12.5px; }
+    .full-table { font-size: 13px; }
     .full-table th, .full-table td { padding: 6px 4px; }
     .full-table .detail-link { font-size: 11px; padding: 4px 8px; }
 }
