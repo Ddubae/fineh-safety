@@ -345,26 +345,51 @@ body, .stApp { background-color: #EEF1F6; }
 }
 @keyframes blink { 0%,100% {opacity:1;} 50% {opacity:0.3;} }
 
-/* 속보 배너 */
+/* 속보 배너 (배지와 텍스트를 완전히 분리해 절대 겹치지 않도록 구성) */
 .m-ticker {
+    position: relative;
     background: #14171C;
     border-radius: 12px;
     overflow: hidden;
-    white-space: nowrap;
     margin-bottom: 18px;
-    display: flex;
-    align-items: center;
+    height: 40px;
 }
 .m-ticker-tag {
-    background: #C62828; color: white; font-size: 12px; font-weight: 800;
-    padding: 10px 12px; flex-shrink: 0;
+    position: absolute;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    width: 72px;
+    z-index: 3;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #C62828;
+    color: white;
+    font-size: 12px;
+    font-weight: 800;
+    white-space: nowrap;
+    border-radius: 12px 0 0 12px;
+    box-shadow: 3px 0 8px rgba(0,0,0,0.35);
+}
+.m-ticker-scroll {
+    position: absolute;
+    top: 0;
+    left: 72px;
+    right: 0;
+    bottom: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    line-height: 40px;
 }
 .m-ticker-move {
     display: inline-block;
     padding-left: 100%;
     animation: m-scroll 60s linear infinite;
-    color: #F2C744; font-size: 13px; font-weight: 600;
-    padding-top: 10px; padding-bottom: 10px;
+    color: #F2C744;
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 40px;
 }
 @keyframes m-scroll { 0% { transform: translateX(0); } 100% { transform: translateX(-100%); } }
 
@@ -538,7 +563,7 @@ if latest_records:
     st.markdown(
         '<div class="m-ticker">'
         '<div class="m-ticker-tag">🔴 속보</div>'
-        '<div class="m-ticker-move">' + ticker_text + '</div>'
+        '<div class="m-ticker-scroll"><div class="m-ticker-move">' + ticker_text + '</div></div>'
         '</div>',
         unsafe_allow_html=True
     )
@@ -789,4 +814,3 @@ st.markdown(
 if st.button("🔄  새로고침", key="mobile_refresh", use_container_width=True):
     st.cache_data.clear()
     st.rerun()
-
