@@ -1,3 +1,4 @@
+
 import streamlit as st
 import pandas as pd
 import requests
@@ -210,7 +211,7 @@ def get_date_bg(index):
 
 
 # ------------------------------------------------------------------
-# 데이터 수집 (원본과 완전히 동일 - 절대 변경 금지 영역)
+# 데이터 수집
 # ------------------------------------------------------------------
 def fetch_page(page_no, rows=200):
     api_url = URL + "?serviceKey=" + SERVICE_KEY + "&pageNo=" + str(page_no) + "&numOfRows=" + str(rows) + "&callApiId=1040&type=json"
@@ -270,7 +271,7 @@ def fetch_latest(n=6):
 
 
 @st.cache_data(ttl=1800)
-def fetch_all_for_stats(rows=500):
+def fetch_all_for_stats(rows=1000):
     items0, total = fetch_page(1, rows)
     all_records = [parse_record(it) for it in items0]
 
@@ -283,7 +284,7 @@ def fetch_all_for_stats(rows=500):
         items, _ = fetch_page(p, rows)
         return [parse_record(it) for it in items]
 
-    with concurrent.futures.ThreadPoolExecutor(max_workers=8) as executor:
+    with concurrent.futures.ThreadPoolExecutor(max_workers=16) as executor:
         for result in executor.map(_fetch, remaining_pages):
             all_records.extend(result)
 
@@ -291,7 +292,7 @@ def fetch_all_for_stats(rows=500):
 
 
 # ------------------------------------------------------------------
-# 모바일 전용 CSS (여기부터가 실제 디자인 변경 영역)
+# 모바일 전용 CSS
 # ------------------------------------------------------------------
 mobile_css = """
 <style>
@@ -345,7 +346,7 @@ body, .stApp { background-color: #EEF1F6; }
 }
 @keyframes blink { 0%,100% {opacity:1;} 50% {opacity:0.3;} }
 
-/* 속보 배너 (배지와 텍스트를 완전히 분리해 절대 겹치지 않도록 구성) */
+/* 속보 배너 */
 .m-ticker {
     position: relative;
     background: #14171C;
@@ -526,6 +527,12 @@ body, .stApp { background-color: #EEF1F6; }
 st.markdown(mobile_css, unsafe_allow_html=True)
 
 # ------------------------------------------------------------------
+# 통계용 전체 데이터 수집을 화면 그리기와 동시에 백그라운드에서 시작
+# ------------------------------------------------------------------
+_bg_executor = concurrent.futures.ThreadPoolExecutor(max_workers=1)
+_stats_future = _bg_executor.submit(fetch_all_for_stats)
+
+# ------------------------------------------------------------------
 # 상단 앱바
 # ------------------------------------------------------------------
 st.markdown(
@@ -632,10 +639,10 @@ carousel_html = '<div class="m-carousel">' + "".join(
 st.markdown(carousel_html, unsafe_allow_html=True)
 
 # ------------------------------------------------------------------
-# 통계 데이터 수집
+# 통계 데이터 수집 (백그라운드에서 이미 병렬로 받아온 결과를 가져옴)
 # ------------------------------------------------------------------
 with st.spinner("통계 데이터를 불러오는 중..."):
-    all_records_raw = fetch_all_for_stats()
+    all_records_raw = _stats_future.result()
 
 notice_count = sum(1 for r in all_records_raw if r["is_notice"])
 all_records = [r for r in all_records_raw if not r["is_notice"]]
@@ -655,7 +662,7 @@ if all_records:
     top_type_color = TYPE_STYLE.get(top_type, "#8E44AD")
 
     st.markdown(
-        '<div class="m-section-title">📊 누적 통계 (' + str(recent_years[0]) + '년~' + str(recent_years[-1]) + '년)</div>',
+        '<div class="m-section-title">📊 중대재해 사망자 발생 누적 통계 (' + str(recent_years[0]) + '년~' + str(recent_years[-1]) + '년)</div>',
         unsafe_allow_html=True
     )
 
@@ -765,7 +772,7 @@ if all_records:
     )
     st.plotly_chart(fig_pie, use_container_width=True)
 
-    st.markdown('<div class="m-section-title">📋 최근 3년 사망사례 전체 목록</div>', unsafe_allow_html=True)
+    st.markdown('<div class="m-section-title">📋 최근 3년 중대재해 사망사례 전체 목록</div>', unsafe_allow_html=True)
 
     df_list = df_recent.sort_values("datetime", ascending=False)
 
