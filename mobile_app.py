@@ -820,7 +820,7 @@ if all_records:
             tickmode="array",
             tickvals=list(range(n_groups)),
             ticktext=[str(y) for y in year_group["year"]],
-            range=[-0.5, n_groups - 0.5],
+            range=[-0.5, n_groups - 0.15],
             gridcolor="rgba(255,255,255,0.12)",
             zerolinecolor="rgba(255,255,255,0.25)"
         ),
@@ -832,7 +832,7 @@ if all_records:
         ),
         legend=dict(font=dict(size=11, color="#FFFFFF"), orientation="h", x=0.5, xanchor="center", y=-0.14, yanchor="top"),
         height=300,
-        margin=dict(t=40, b=10, l=10, r=10),
+        margin=dict(t=40, b=10, l=10, r=45),
         dragmode=False
     )
     st.plotly_chart(fig_bar, use_container_width=True, config=CHART_CONFIG)
