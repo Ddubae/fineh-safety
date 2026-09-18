@@ -301,6 +301,7 @@ header {visibility: hidden;}
 [data-testid="stToolbar"] {display: none;}
 [data-testid="stDecoration"] {display: none;}
 
+/* [수정 A] 기기 다크모드/강제 다크테마로 인해 커스텀 요소 글자색이 흰색으로 뒤집히는 것을 원천 차단 */
 :root { color-scheme: light only; }
 html, body, .stApp { color-scheme: light; }
 
@@ -405,7 +406,7 @@ body, .stApp { background-color: #EEF1F6; }
     padding-left: 10px;
     border-left: 5px solid #C62828;
 }
-/* [신규] 섹션 타이틀 하단에 붙는 보조 문구(연도 구간 등) - 줄바꿈되어 잘리지 않도록 별도 스타일 */
+/* [신규] 섹션 타이틀 하단 보조 문구(연도 구간) - 줄바꿈되어도 잘리지 않도록 별도 스타일 */
 .m-section-sub {
     display: block;
     font-size: 13px;
@@ -414,7 +415,7 @@ body, .stApp { background-color: #EEF1F6; }
     margin-top: 4px;
 }
 
-/* [수정 1] 정의 아코디언 헤더: 배경이 어두운 색이므로 글자를 흰색으로 지정해 보이게 함 */
+/* [수정] 정의 아코디언 - 헤더는 어두운 배경이므로 흰색, 본문은 흰 배경이므로 어두운 색 유지 */
 [data-testid="stExpander"] {
     border: none !important;
     border-radius: 14px !important;
@@ -436,7 +437,7 @@ body, .stApp { background-color: #EEF1F6; }
     color: #1A1D21 !important;
 }
 
-/* [수정 2] 정의 항목 1~3: flex로 배지/텍스트를 분리해 줄바꿈 시 텍스트 시작 위치에 맞춰 정렬 */
+/* [수정] 정의 항목 1~3: flex로 배지/텍스트 분리하여 줄바꿈 시 텍스트 시작 위치 정렬 */
 .m-def-item {
     display: flex;
     align-items: flex-start;
@@ -483,6 +484,8 @@ body, .stApp { background-color: #EEF1F6; }
     overflow: hidden;
     border: 1px solid #E7EAEE;
 }
+
+/* [수정 B] 배지와 날짜가 겹치지 않도록 절대배치를 없애고 세로로 쌓는 정상 흐름 레이아웃으로 변경 */
 .m-card-head {
     position: relative;
     padding: 16px 16px 18px 16px;
@@ -539,7 +542,7 @@ body, .stApp { background-color: #EEF1F6; }
 .m-stat-label { font-size: 11.5px; font-weight: 700; color: #667 !important; margin-bottom: 5px; }
 .m-stat-value { font-size: 22px; font-weight: 900; }
 
-/* 순위 카드 */
+/* [수정 C] 순위(TOP3) 카드 - 글자색 명시적으로 강제 지정 */
 .m-top-wrap { background: white !important; border-radius: 14px; padding: 16px; box-shadow: 0 3px 10px rgba(15,30,60,0.08); margin-bottom: 16px; }
 .m-top-title { font-size: 15px; font-weight: 800; color: #0B2545 !important; margin-bottom: 10px; }
 .m-top-item-head { display: flex; justify-content: space-between; font-size: 13.5px; font-weight: 700; margin-bottom: 4px; }
@@ -561,6 +564,8 @@ body, .stApp { background-color: #EEF1F6; }
 .m-list-main { flex: 1; min-width: 0; overflow: visible; }
 .m-list-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; flex-wrap: wrap; gap: 6px; }
 .m-list-date { font-size: 12px; font-weight: 800; color: #555 !important; }
+
+/* [수정 D] 리스트 유형 배지 하단 잘림 방지: line-height/padding 상향 및 overflow 허용 */
 .m-list-type {
     display: inline-block;
     font-size: 11px;
@@ -590,7 +595,7 @@ body, .stApp { background-color: #EEF1F6; }
 st.markdown(mobile_css, unsafe_allow_html=True)
 
 # ------------------------------------------------------------------
-# 차트 터치 시 확대/이동/편집 방지용 공통 config
+# [수정 E] 차트 터치 시 확대/이동/편집 방지용 공통 config
 # ------------------------------------------------------------------
 CHART_CONFIG = {
     "staticPlot": True,
@@ -693,6 +698,7 @@ def build_mobile_card_html(rec, idx):
     html = []
     html.append('<div class="m-card">')
     html.append('<div class="m-card-head" style="background:' + bg + ';">')
+    # [수정 B] 배지를 별도의 상단 행(top row)에 넣어 날짜와 절대 겹치지 않게 함
     html.append('<div class="m-card-head-top"><span class="m-badge" style="background:' + type_color + ';">' + acc_type + '</span></div>')
     html.append('<div class="m-date">' + date_display + '</div>')
     html.append('</div>')
@@ -736,7 +742,7 @@ if all_records:
     top_type = type_counts_recent.idxmax() if not df_recent.empty else "-"
     top_type_color = TYPE_STYLE.get(top_type, "#8E44AD")
 
-    # [수정 3] 연도 구간을 <br>로 다음 줄에 배치하여 괄호가 잘리지 않도록 함
+    # [수정] 연도 구간을 <br>로 다음 줄에 배치하여 괄호가 잘리지 않도록 함
     st.markdown(
         '<div class="m-section-title">📊 중대재해 사망자 발생 누적 통계<br>'
         '<span class="m-section-sub">(' + str(recent_years[0]) + '년~' + str(recent_years[-1]) + '년)</span></div>',
@@ -812,6 +818,7 @@ if all_records:
         margin=dict(t=20, b=10, l=10, r=10),
         dragmode=False
     )
+    # [수정 E] 터치 시 확대/드래그/편집 불가하도록 config 적용
     st.plotly_chart(fig_bar, use_container_width=True, config=CHART_CONFIG)
 
     top3 = type_counts_recent.head(3)
@@ -848,6 +855,7 @@ if all_records:
         height=340,
         margin=dict(t=10, b=10, l=10, r=10)
     )
+    # [수정 E] 파이차트도 동일하게 터치 상호작용 차단
     st.plotly_chart(fig_pie, use_container_width=True, config=CHART_CONFIG)
 
     st.markdown('<div class="m-section-title">📋 최근 3년 중대재해 사망사례 전체 목록</div>', unsafe_allow_html=True)
