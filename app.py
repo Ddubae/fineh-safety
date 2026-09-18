@@ -2,6 +2,7 @@ import streamlit as st
 import pandas as pd
 import requests
 import re
+import concurrent.futures
 from datetime import datetime
 import plotly.graph_objects as go
 import plotly.express as px
@@ -251,20 +252,25 @@ def fetch_latest(n=6):
 
 
 @st.cache_data(ttl=1800)
-def fetch_all_for_stats(rows=200):
-    all_records = []
-    page = 1
-    total = None
-    while True:
-        items, total = fetch_page(page, rows)
-        if not items:
-            break
-        all_records.extend([parse_record(it) for it in items])
-        if total and len(all_records) >= total:
-            break
-        page += 1
-        if page > 30:
-            break
+def fetch_all_for_stats(rows=500):
+    # 1페이지를 먼저 가져와서 총 건수를 확인
+    items0, total = fetch_page(1, rows)
+    all_records = [parse_record(it) for it in items0]
+
+    if not total or total <= rows:
+        return all_records
+
+    remaining_pages = list(range(2, (total // rows) + 2))
+
+    def _fetch(p):
+        items, _ = fetch_page(p, rows)
+        return [parse_record(it) for it in items]
+
+    # 나머지 페이지는 동시에(병렬로) 요청해서 대기 시간을 줄임
+    with concurrent.futures.ThreadPoolExecutor(max_workers=8) as executor:
+        for result in executor.map(_fetch, remaining_pages):
+            all_records.extend(result)
+
     return all_records
 
 
@@ -382,27 +388,29 @@ body, .stApp { background-color: #F3F5F8; }
     display: flex;
     flex-direction: column;
     align-items: center;
-    justify-content: center;
-    gap: 8px;
-    padding: 10px 16px 20px 16px;
+    padding: 14px 16px 16px 16px;
     text-align: center;
     color: white !important;
-    font-size: 30px;
-    font-weight: 900;
-    line-height: 1.2;
 }
 .type-badge {
     align-self: flex-start;
     display: inline-block;
-    padding: 8px 20px;
+    padding: 6px 16px;
     border-radius: 999px;
     color: white;
-    font-size: 17px;
+    font-size: 15px;
     font-weight: 800;
     letter-spacing: 0.4px;
     border: 1px solid rgba(255,255,255,0.6);
     background: rgba(0,0,0,0.22);
     white-space: nowrap;
+    line-height: 1.4;
+    margin-bottom: 12px;
+}
+.date-text {
+    font-size: 28px;
+    font-weight: 900;
+    line-height: 1.25;
 }
 .info-row {
     display: flex;
@@ -561,6 +569,43 @@ body, .stApp { background-color: #F3F5F8; }
     white-space: nowrap;
     display: inline-block;
 }
+
+/* ------------------------------------------------------------------
+   모바일 반응형 (PC-모바일 하이브리드)
+------------------------------------------------------------------ */
+@media (max-width: 768px) {
+    .main-title { font-size: 24px; }
+    .main-desc-bar { font-size: 15px; padding: 10px 14px; }
+    .definition-box { padding: 14px 16px; }
+    .definition-title { font-size: 18px; }
+    .definition-item { font-size: 14px; line-height: 1.6; }
+    .definition-badge { font-size: 12px; padding: 2px 8px; }
+
+    .ticker-label { font-size: 15px; padding: 10px 14px; }
+    .ticker-move { font-size: 14px; }
+
+    .date-bar { padding: 10px 10px 12px 10px; }
+    .type-badge { font-size: 12px; padding: 5px 12px; margin-bottom: 8px; }
+    .date-text { font-size: 19px; }
+
+    .info-label { width: 56px; min-width: 56px; font-size: 12.5px; padding: 8px 2px; }
+    .info-value { font-size: 13.5px; padding: 8px 10px; min-height: 36px; }
+    .row-content .info-value { min-height: 60px; }
+    .tip-text { font-size: 12.5px; }
+    .law-text { font-size: 12px; }
+    .detail-btn { font-size: 13px; padding: 7px 16px; }
+
+    .stat-label { font-size: 14px; }
+    .stat-value { font-size: 24px; }
+    .section-title { font-size: 18px; margin: 22px 0 12px 0; }
+
+    .top3-title { font-size: 17px; }
+    .top3-item-head { font-size: 14px; }
+
+    .full-table { font-size: 12.5px; }
+    .full-table th, .full-table td { padding: 6px 4px; }
+    .full-table .detail-link { font-size: 11px; padding: 4px 8px; }
+}
 </style>
 """
 st.markdown(css_style, unsafe_allow_html=True)
@@ -640,7 +685,7 @@ def build_card_html(rec, idx):
     lines.append('<div class="acc-card">')
     lines.append('<div class="date-bar" style="background:' + bg + ';">')
     lines.append('<span class="type-badge" style="background:' + type_color + ';">' + acc_type + '</span>')
-    lines.append(date_display)
+    lines.append('<span class="date-text">' + date_display + '</span>')
     lines.append('</div>')
     lines.append('<div class="info-row row-place"><div class="info-label">장소</div><div class="info-value">' + rec["location"] + '</div></div>')
     lines.append('<div class="info-row row-content"><div class="info-label">내용</div><div class="info-value">' + content_display + '</div></div>')
@@ -721,8 +766,6 @@ if all_records:
     bar_gap = 0.15
     group_width = (1 - bar_group_gap)
     single_width = group_width * (1 - bar_gap) / 2
-    # 그룹 중심이 각 정수 인덱스(0,1,2...)이며, 막대 2개가 나란히 배치될 때
-    # 빨간 막대(두번째 막대)의 실제 중심 x좌표 계산
     line_x = [i + single_width / 2 for i in range(n_groups)]
     line_y = [v * 0.9 for v in death_list]
 
