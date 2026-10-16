@@ -110,7 +110,6 @@ TYPE_STYLE = {
     "기타":       "#34495E",
 }
 
-# [변경] 산업안전보건법 제외 → 산업안전보건기준에 관한 규칙만 사용
 RULE = "산업안전보건기준에 관한 규칙"
 
 TYPE_SAFETY_TIPS = {
@@ -131,15 +130,15 @@ TYPE_SAFETY_TIPS = {
     "화재/폭발":  {"tip": "인화성 물질 취급 장소에서는 화기작업을 제한하고, 소화설비를 상시 점검해야 합니다.",
                     "laws": [(RULE, "제241조", "화재위험작업 시의 준수사항"),
                              (RULE, "제243조", "소화설비")]},
-    "감전":       {"tip": "전기 기계·기구는 접지하고, 활선작업 시 절연용 보호구를 착용해야 합니다.",
+    # [변경] 보호구(제323조) 제외 → 실제 작업 예방 조항(접지·누전차단기·정전작업)
+    "감전":       {"tip": "전기 기계·기구는 접지하고 누전차단기를 설치하며, 전기작업 전에는 전로를 차단해야 합니다.",
                     "laws": [(RULE, "제302조", "전기 기계·기구의 접지"),
-                             (RULE, "제323조", "절연용 보호구 등의 사용")]},
-    "무너짐":     {"tip": "굴착면 기울기를 준수하고, 붕괴 우려 구간에는 흙막이 지보공을 설치해야 합니다.",
-                    "laws": [(RULE, "제339조", "굴착면의 붕괴 등에 의한 위험방지"),
-                             (RULE, "제340조", "굴착작업 시 위험방지")]},
-    # [변경] 산업안전보건법 제36조 삭제, 규칙 제32조만 유지
-    "기타":       {"tip": "작업 전 위험성 평가를 실시하고, 안전보호구 착용을 철저히 해야 합니다.",
-                    "laws": [(RULE, "제32조", "보호구의 지급 등")]},
+                             (RULE, "제304조", "누전차단기에 의한 감전방지"),
+                             (RULE, "제319조", "정전전로에서의 전기작업")]},
+    # [변경] 보호구(제32조) 제외 → 실제 작업 예방 조항(사전조사·작업계획서·작업지휘자)
+    "기타":       {"tip": "작업 전 사전조사를 실시하고 작업계획서를 작성하며, 작업지휘자를 지정해 작업을 지휘해야 합니다.",
+                    "laws": [(RULE, "제38조", "사전조사 및 작업계획서의 작성 등"),
+                             (RULE, "제39조", "작업지휘자의 지정")]},
 }
 
 DATE_GRADIENT = ["#7A0000", "#B71C1C", "#D32F2F", "#EF5350", "#FFAB91", "#FFE0DC"]
@@ -153,7 +152,6 @@ def law_url(law_name, article):
     return "https://www.law.go.kr/법령/" + quote(law_name.replace(" ", "")) + "/" + quote(article)
 
 
-# [변경] 법령명 1회 표기 + [조항 | 조문 제목 | 법령 보기] 표 형태로 나열
 def law_rows_html(laws):
     groups = []
     for name, article, title in laws:
@@ -596,12 +594,12 @@ body, .stApp { background-color: #F3F5F8; }
 .row-content .info-value { min-height: 86px; }
 .row-tip .info-value { background: #FFF8E1; }
 
-/* [변경] 관련법령: 법령명 1회 + [조항 | 조문 제목 | 법령 보기] 표 형태 */
+/* [변경] 관련법령: 위쪽 기준 정렬 (카드끼리 법령명·첫 줄 위치 일치) */
 .row-law .info-value {
     background: #EAF1FB;
     flex-direction: column;
     align-items: stretch;
-    justify-content: center;
+    justify-content: flex-start;
     text-align: left;
     gap: 0;
     padding: 12px 16px;
@@ -615,12 +613,15 @@ body, .stApp { background-color: #F3F5F8; }
     padding-bottom: 8px;
     border-bottom: 2px solid #1B3B6F;
 }
+/* [변경] 조항이 1줄이어도 3줄 높이 확보 → 카드 간 높이·버튼 위치 일치 */
 .law-table {
     width: 100%;
+    min-height: 162px;
 }
+/* [변경] 칸 너비 고정 (조항 130px | 제목 | 버튼 120px) → 조항·제목·버튼 세로 정렬 */
 .law-item {
     display: grid;
-    grid-template-columns: max-content 1fr max-content;
+    grid-template-columns: 130px 1fr 120px;
     align-items: center;
     column-gap: 12px;
     padding: 10px 0;
@@ -632,6 +633,7 @@ body, .stApp { background-color: #F3F5F8; }
     font-weight: 800;
     color: #0B2545;
     white-space: nowrap;
+    text-align: left;
 }
 .law-title {
     font-size: 18px;
@@ -639,6 +641,7 @@ body, .stApp { background-color: #F3F5F8; }
     color: #1B3B6F;
     line-height: 1.4;
     word-break: keep-all;
+    text-align: left;
 }
 .tip-text {
     font-size: 20px;
