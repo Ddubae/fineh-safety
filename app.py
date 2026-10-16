@@ -110,9 +110,8 @@ TYPE_STYLE = {
     "기타":       "#34495E",
 }
 
-# [변경] 예방수칙 내용별로 해당 조문 매칭 (법령명, 조문, 조문 제목)
+# [변경] 산업안전보건법 제외 → 산업안전보건기준에 관한 규칙만 사용
 RULE = "산업안전보건기준에 관한 규칙"
-ACT = "산업안전보건법"
 
 TYPE_SAFETY_TIPS = {
     "떨어짐/추락": {"tip": "안전대·안전난간 등 추락방지시설을 설치하고, 개구부는 덮개로 방호해야 합니다.",
@@ -138,24 +137,24 @@ TYPE_SAFETY_TIPS = {
     "무너짐":     {"tip": "굴착면 기울기를 준수하고, 붕괴 우려 구간에는 흙막이 지보공을 설치해야 합니다.",
                     "laws": [(RULE, "제339조", "굴착면의 붕괴 등에 의한 위험방지"),
                              (RULE, "제340조", "굴착작업 시 위험방지")]},
+    # [변경] 산업안전보건법 제36조 삭제, 규칙 제32조만 유지
     "기타":       {"tip": "작업 전 위험성 평가를 실시하고, 안전보호구 착용을 철저히 해야 합니다.",
-                    "laws": [(ACT, "제36조", "위험성평가의 실시"),
-                             (RULE, "제32조", "보호구의 지급 등")]},
+                    "laws": [(RULE, "제32조", "보호구의 지급 등")]},
 }
 
 DATE_GRADIENT = ["#7A0000", "#B71C1C", "#D32F2F", "#EF5350", "#FFAB91", "#FFE0DC"]
 
 
 # ------------------------------------------------------------------
-# [변경] 법제처 조문 링크 - 조문별 링크 생성
+# 법제처 조문 링크 - 조문별 링크 생성
 # 예) https://www.law.go.kr/법령/산업안전보건기준에관한규칙/제22조
 # ------------------------------------------------------------------
 def law_url(law_name, article):
     return "https://www.law.go.kr/법령/" + quote(law_name.replace(" ", "")) + "/" + quote(article)
 
 
+# [변경] 법령명 1회 표기 + [조항 | 조문 제목 | 법령 보기] 표 형태로 나열
 def law_rows_html(laws):
-    # 같은 법령끼리 묶어서 법령명은 한 번만 표시
     groups = []
     for name, article, title in laws:
         if groups and groups[-1][0] == name:
@@ -166,13 +165,16 @@ def law_rows_html(laws):
     parts = []
     for name, items in groups:
         parts.append('<div class="law-group-name">📌 ' + name + '</div>')
+        parts.append('<div class="law-table">')
         for article, title in items:
             parts.append(
                 '<div class="law-item">'
-                '<span class="law-text">' + article + '(' + title + ')</span>'
+                '<span class="law-no">' + article + '</span>'
+                '<span class="law-title">' + title + '</span>'
                 '<a class="law-link" href="' + law_url(name, article) + '" target="_blank" rel="noopener">📖 법령 보기</a>'
                 '</div>'
             )
+        parts.append('</div>')
     return "".join(parts)
 
 
@@ -593,41 +595,64 @@ body, .stApp { background-color: #F3F5F8; }
 }
 .row-content .info-value { min-height: 86px; }
 .row-tip .info-value { background: #FFF8E1; }
-/* [변경] 조문 여러 개를 줄마다 표시 */
+
+/* [변경] 관련법령: 법령명 1회 + [조항 | 조문 제목 | 법령 보기] 표 형태 */
 .row-law .info-value {
     background: #EAF1FB;
     flex-direction: column;
-    gap: 6px;
+    align-items: stretch;
+    justify-content: center;
+    text-align: left;
+    gap: 0;
+    padding: 12px 16px;
 }
 .law-group-name {
     font-size: 19px;
     font-weight: 800;
     color: #0B2545;
+    text-align: center;
+    word-break: keep-all;
+    padding-bottom: 8px;
+    border-bottom: 2px solid #1B3B6F;
+}
+.law-table {
+    width: 100%;
 }
 .law-item {
-    display: flex;
+    display: grid;
+    grid-template-columns: max-content 1fr max-content;
     align-items: center;
-    justify-content: center;
-    gap: 10px;
-    flex-wrap: wrap;
+    column-gap: 12px;
+    padding: 10px 0;
+    border-bottom: 1px solid #C9D6EA;
+}
+.law-item:last-child { border-bottom: none; }
+.law-no {
+    font-size: 19px;
+    font-weight: 800;
+    color: #0B2545;
+    white-space: nowrap;
+}
+.law-title {
+    font-size: 18px;
+    font-weight: 700;
+    color: #1B3B6F;
+    line-height: 1.4;
+    word-break: keep-all;
 }
 .tip-text {
     font-size: 20px;
     font-weight: 700;
     color: #8A6D00;
 }
-.law-text {
-    font-size: 20px;
-    font-weight: 700;
-    color: #1B3B6F;
-}
 .law-link {
+    justify-self: end;
     display: inline-block;
     background: #1B3B6F;
     color: #FFFFFF !important;
-    padding: 4px 12px;
+    padding: 5px 12px;
     border-radius: 6px;
-    font-size: 17px;
+    font-size: 16px;
     font-weight: 700;
     text-decoration: none !important;
     white-space: nowrap;
@@ -843,7 +868,6 @@ def build_card_html(rec, idx):
     lines.append('<div class="info-row row-place"><div class="info-label">장소</div><div class="info-value">' + rec["location"] + '</div></div>')
     lines.append('<div class="info-row row-content"><div class="info-label">내용</div><div class="info-value">' + content_display + '</div></div>')
     lines.append('<div class="info-row row-tip"><div class="info-label">예방수칙</div><div class="info-value"><span class="tip-text">⚠️ ' + tip_info["tip"] + '</span></div></div>')
-    # [변경] 예방수칙에 맞는 조문을 줄마다 표시 + 각 조문 법제처 링크
     lines.append('<div class="info-row row-law"><div class="info-label">관련법령</div><div class="info-value">'
                  + law_rows_html(tip_info["laws"]) +
                  '</div></div>')
