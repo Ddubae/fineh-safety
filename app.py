@@ -789,6 +789,50 @@ body, .stApp { background-color: #F3F5F8; }
     white-space: nowrap;
     display: inline-block;
 }
+
+/* [추가] 하단 데이터 출처 */
+.source-box {
+    background: #FFFFFF;
+    border: 1px solid #E7EAEE;
+    border-left: 6px solid #0B2545;
+    border-radius: 10px;
+    padding: 18px 22px;
+    margin-top: 30px;
+    box-shadow: 0 2px 8px rgba(15,30,60,0.06);
+}
+.source-title {
+    font-size: 24px;
+    font-weight: 800;
+    color: #0B2545;
+    margin-bottom: 12px;
+}
+.source-row {
+    display: grid;
+    grid-template-columns: 300px 1fr;
+    column-gap: 16px;
+    align-items: center;
+    padding: 10px 0;
+    border-bottom: 1px solid #EEF0F3;
+}
+.source-row:last-child { border-bottom: none; }
+.source-item {
+    font-size: 19px;
+    font-weight: 800;
+    color: #0B2545;
+    word-break: keep-all;
+}
+.source-desc {
+    font-size: 18px;
+    font-weight: 600;
+    color: #333;
+    line-height: 1.5;
+    word-break: keep-all;
+}
+.source-desc a {
+    color: #1565C0 !important;
+    font-weight: 700;
+    text-decoration: underline;
+}
 </style>
 """
 st.markdown(css_style, unsafe_allow_html=True)
@@ -1081,3 +1125,32 @@ st.markdown("---")
 if st.button("🔄 데이터 새로고침"):
     st.cache_data.clear()
     st.rerun()
+
+# ------------------------------------------------------------------
+# [추가] 데이터 출처 (항목별)
+# ------------------------------------------------------------------
+SOURCE_LIST = [
+    ("속보 알림 · 최근 발생 중대재해 사고",
+     '한국산업안전보건공단(KOSHA) 중대재해 사고 속보 — '
+     '<a href="https://www.data.go.kr" target="_blank" rel="noopener">공공데이터포털(data.go.kr)</a> Open API'),
+    ("원문 자세히 보기 · 원문 조회",
+     '<a href="https://portal.kosha.or.kr" target="_blank" rel="noopener">한국산업안전보건공단 안전보건포털(portal.kosha.or.kr)</a>'),
+    ("사망자 발생 누적 통계 · 재해유형 · 전체 목록",
+     '위 공공데이터포털 API 데이터를 바탕으로 이 앱에서 자체 집계 (사고 내용 키워드로 재해유형 분류)'),
+    ("중대재해 발생 정의",
+     '「중대재해 처벌 등에 관한 법률」 제2조 — '
+     '<a href="' + law_url("중대재해 처벌 등에 관한 법률", "제2조") + '" target="_blank" rel="noopener">법제처 국가법령정보센터</a>'),
+    ("예방수칙 · 관련법령",
+     '「산업안전보건기준에 관한 규칙」 — '
+     '<a href="https://www.law.go.kr" target="_blank" rel="noopener">법제처 국가법령정보센터(law.go.kr)</a>'),
+]
+
+source_rows = "".join(
+    '<div class="source-row"><div class="source-item">' + item + '</div>'
+    '<div class="source-desc">' + desc + '</div></div>'
+    for item, desc in SOURCE_LIST
+)
+st.markdown(
+    '<div class="source-box"><div class="source-title">📚 데이터 출처</div>' + source_rows + '</div>',
+    unsafe_allow_html=True
+)
