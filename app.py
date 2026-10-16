@@ -5,7 +5,7 @@ import requests
 import re
 import concurrent.futures
 from datetime import datetime
-from urllib.parse import quote  # [추가] 법제처 링크용
+from urllib.parse import quote
 import plotly.graph_objects as go
 import plotly.express as px
 
@@ -31,12 +31,11 @@ st.markdown(NOTRANSLATE_SCRIPT, unsafe_allow_html=True)
 
 # ------------------------------------------------------------------
 # PC-모바일 하이브리드 사이즈닝
-# (PC 레이아웃/폰트 비율을 그대로 유지한 채 화면폭에 맞춰 zoom으로 축소)
 # ------------------------------------------------------------------
 MOBILE_SCALE_SCRIPT = """
 <script>
 (function() {
-    var BASE_WIDTH = 1200;   // 데스크톱 기준 폭(px)
+    var BASE_WIDTH = 1200;
     var MIN_SCALE = 0.34;
     var MAX_SCALE = 1;
 
@@ -111,56 +110,74 @@ TYPE_STYLE = {
     "기타":       "#34495E",
 }
 
+# [변경] 예방수칙 내용별로 해당 조문 매칭 (법령명, 조문, 조문 제목)
+RULE = "산업안전보건기준에 관한 규칙"
+ACT = "산업안전보건법"
+
 TYPE_SAFETY_TIPS = {
     "떨어짐/추락": {"tip": "안전대·안전난간 등 추락방지시설을 설치하고, 개구부는 덮개로 방호해야 합니다.",
-                    "law": "산업안전보건기준에 관한 규칙 제42~43조"},
+                    "laws": [(RULE, "제42조", "추락의 방지"),
+                             (RULE, "제43조", "개구부 등의 방호 조치")]},
     "끼임":       {"tip": "기계 가동 중 방호장치를 해제하지 말고, 정비·수리 시에는 반드시 전원을 차단해야 합니다.",
-                    "law": "산업안전보건기준에 관한 규칙 제87조"},
+                    "laws": [(RULE, "제93조", "방호장치의 해체 금지"),
+                             (RULE, "제92조", "정비 등의 작업 시의 운전정지 등")]},
     "부딪힘":     {"tip": "작업장 내 이동경로를 확보하고, 중장비·차량 운행구역에는 유도자를 배치해야 합니다.",
-                    "law": "산업안전보건기준에 관한 규칙 제20조"},
+                    "laws": [(RULE, "제22조", "통로의 설치"),
+                             (RULE, "제172조", "접촉의 방지 - 차량계 하역운반기계 유도자"),
+                             (RULE, "제200조", "접촉 방지 - 차량계 건설기계 유도자")]},
     "질식/중독":  {"tip": "밀폐공간 작업 전 산소농도를 측정하고, 환기 및 감시인을 반드시 배치해야 합니다.",
-                    "law": "산업안전보건기준에 관한 규칙 제619~641조(밀폐공간 작업 프로그램)"},
+                    "laws": [(RULE, "제619조의2", "산소 및 유해가스 농도의 측정"),
+                             (RULE, "제620조", "환기 등"),
+                             (RULE, "제623조", "감시인의 배치 등")]},
     "화재/폭발":  {"tip": "인화성 물질 취급 장소에서는 화기작업을 제한하고, 소화설비를 상시 점검해야 합니다.",
-                    "law": "산업안전보건기준에 관한 규칙 제225~241조"},
+                    "laws": [(RULE, "제241조", "화재위험작업 시의 준수사항"),
+                             (RULE, "제243조", "소화설비")]},
     "감전":       {"tip": "전기 기계·기구는 접지하고, 활선작업 시 절연용 보호구를 착용해야 합니다.",
-                    "law": "산업안전보건기준에 관한 규칙 제301~319조"},
+                    "laws": [(RULE, "제302조", "전기 기계·기구의 접지"),
+                             (RULE, "제323조", "절연용 보호구 등의 사용")]},
     "무너짐":     {"tip": "굴착면 기울기를 준수하고, 붕괴 우려 구간에는 흙막이 지보공을 설치해야 합니다.",
-                    "law": "산업안전보건기준에 관한 규칙 제338~344조"},
+                    "laws": [(RULE, "제339조", "굴착면의 붕괴 등에 의한 위험방지"),
+                             (RULE, "제340조", "굴착작업 시 위험방지")]},
     "기타":       {"tip": "작업 전 위험성 평가를 실시하고, 안전보호구 착용을 철저히 해야 합니다.",
-                    "law": "산업안전보건법 제36조(위험성평가)"},
+                    "laws": [(ACT, "제36조", "위험성평가의 실시"),
+                             (RULE, "제32조", "보호구의 지급 등")]},
 }
 
 DATE_GRADIENT = ["#7A0000", "#B71C1C", "#D32F2F", "#EF5350", "#FFAB91", "#FFE0DC"]
 
-# ------------------------------------------------------------------
-# [추가] 법제처 조문 링크
-# 예) "산업안전보건법 제36조" → https://www.law.go.kr/법령/산업안전보건법/제36조
-#     "제42~43조"처럼 범위인 경우 시작 조문(제42조)으로 연결
-# ------------------------------------------------------------------
-LAW_NAMES = [
-    "산업안전보건기준에 관한 규칙",
-    "산업안전보건법 시행규칙",
-    "산업안전보건법 시행령",
-    "중대재해 처벌 등에 관한 법률",
-    "산업안전보건법",
-]
-LAW_REF_RE = re.compile(
-    r"(" + "|".join(re.escape(n) for n in LAW_NAMES) + r")\s*제(\d+)(?:조의(\d+))?"
-)
-
-
-def law_link_html(law_text):
-    m = LAW_REF_RE.search(law_text or "")
-    if not m:
-        return ""
-    name, no, sub = m.group(1), m.group(2), m.group(3)
-    article = "제" + no + "조의" + sub if sub else "제" + no + "조"
-    url = "https://www.law.go.kr/법령/" + quote(name.replace(" ", "")) + "/" + quote(article)
-    return '<a class="law-link" href="' + url + '" target="_blank" rel="noopener">📖 ' + article + ' 법령 보기</a>'
-
 
 # ------------------------------------------------------------------
-# 차트 고정용 설정 (드래그/줌/편집 방지)
+# [변경] 법제처 조문 링크 - 조문별 링크 생성
+# 예) https://www.law.go.kr/법령/산업안전보건기준에관한규칙/제22조
+# ------------------------------------------------------------------
+def law_url(law_name, article):
+    return "https://www.law.go.kr/법령/" + quote(law_name.replace(" ", "")) + "/" + quote(article)
+
+
+def law_rows_html(laws):
+    # 같은 법령끼리 묶어서 법령명은 한 번만 표시
+    groups = []
+    for name, article, title in laws:
+        if groups and groups[-1][0] == name:
+            groups[-1][1].append((article, title))
+        else:
+            groups.append((name, [(article, title)]))
+
+    parts = []
+    for name, items in groups:
+        parts.append('<div class="law-group-name">📌 ' + name + '</div>')
+        for article, title in items:
+            parts.append(
+                '<div class="law-item">'
+                '<span class="law-text">' + article + '(' + title + ')</span>'
+                '<a class="law-link" href="' + law_url(name, article) + '" target="_blank" rel="noopener">📖 법령 보기</a>'
+                '</div>'
+            )
+    return "".join(parts)
+
+
+# ------------------------------------------------------------------
+# 차트 고정용 설정
 # ------------------------------------------------------------------
 CHART_CONFIG = {
     "staticPlot": True,
@@ -387,7 +404,6 @@ css_style = """
 <style>
 body, .stApp { background-color: #F3F5F8; }
 
-/* [추가] 앱 바깥 영역 - 타이거 보호가드(노랑·검정 사선) 테두리 */
 .stApp::before {
     content: "";
     position: fixed;
@@ -402,7 +418,6 @@ body, .stApp { background-color: #F3F5F8; }
     ) 22;
     box-shadow: inset 0 0 0 3px #111111, inset 0 0 18px rgba(0,0,0,0.35);
 }
-/* [추가] 테두리에 내용이 가리지 않도록 안쪽 여백 */
 [data-testid="stMainBlockContainer"], .main .block-container {
     padding-top: 60px !important;
     padding-left: 56px !important;
@@ -458,7 +473,7 @@ body, .stApp { background-color: #F3F5F8; }
     background: #0B2545;
     color: white;
     font-weight: 800;
-    font-size: 17px;          /* [변경] 14 → 17 */
+    font-size: 17px;
     padding: 3px 11px;
     border-radius: 999px;
     margin-right: 10px;
@@ -551,13 +566,13 @@ body, .stApp { background-color: #F3F5F8; }
     border-bottom: 1px solid #EEF0F3;
 }
 .info-label {
-    width: 104px;             /* [변경] 90 → 104 (글자 키운 만큼 칸 확보, 줄바꿈 방지) */
+    width: 104px;
     min-width: 104px;
     background: #0B2545;
     color: white;
     font-weight: 700;
-    font-size: 20px;          /* [변경] 19 → 20 */
-    white-space: nowrap;      /* [변경] 라벨 줄바꿈 방지 */
+    font-size: 20px;
+    white-space: nowrap;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -578,27 +593,39 @@ body, .stApp { background-color: #F3F5F8; }
 }
 .row-content .info-value { min-height: 86px; }
 .row-tip .info-value { background: #FFF8E1; }
+/* [변경] 조문 여러 개를 줄마다 표시 */
 .row-law .info-value {
     background: #EAF1FB;
-    gap: 10px;                /* [추가] 법령 문구와 링크 버튼 간격 */
+    flex-direction: column;
+    gap: 6px;
+}
+.law-group-name {
+    font-size: 19px;
+    font-weight: 800;
+    color: #0B2545;
+}
+.law-item {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
     flex-wrap: wrap;
 }
 .tip-text {
-    font-size: 20px;          /* [변경] 19 → 20 */
+    font-size: 20px;
     font-weight: 700;
     color: #8A6D00;
 }
 .law-text {
-    font-size: 20px;          /* [변경] 18.5 → 20 */
+    font-size: 20px;
     font-weight: 700;
     color: #1B3B6F;
 }
-/* [추가] 법제처 조문 바로가기 버튼 */
 .law-link {
     display: inline-block;
     background: #1B3B6F;
     color: #FFFFFF !important;
-    padding: 5px 12px;
+    padding: 4px 12px;
     border-radius: 6px;
     font-size: 17px;
     font-weight: 700;
@@ -621,11 +648,10 @@ body, .stApp { background-color: #F3F5F8; }
     border-radius: 8px;
     text-decoration: none;
     font-weight: 700;
-    font-size: 19px;          /* [변경] 16 → 19 */
-    white-space: nowrap;      /* [변경] 줄바꿈 방지 */
+    font-size: 19px;
+    white-space: nowrap;
 }
 
-/* [추가] 최근 사고 카드 ↔ 누적 통계 사이 간격 */
 .section-gap {
     height: 1px;
     background: #D5DAE1;
@@ -637,7 +663,7 @@ body, .stApp { background-color: #F3F5F8; }
     padding: 10px;
 }
 .stat-label {
-    font-size: 22px;          /* [변경] 20 → 22 */
+    font-size: 22px;
     font-weight: 700;
     color: #333;
     margin-bottom: 6px;
@@ -665,7 +691,7 @@ body, .stApp { background-color: #F3F5F8; }
     padding: 10px 20px;
 }
 .top3-title {
-    font-size: 24px;          /* [변경] 22 → 24 */
+    font-size: 24px;
     font-weight: 800;
     color: #0B2545;
     margin-bottom: 8px;
@@ -674,7 +700,7 @@ body, .stApp { background-color: #F3F5F8; }
 .top3-item-head {
     display: flex;
     justify-content: space-between;
-    font-size: 21px;          /* [변경] 20 → 21 */
+    font-size: 21px;
     font-weight: 700;
     margin-bottom: 5px;
     white-space: nowrap;
@@ -729,7 +755,7 @@ body, .stApp { background-color: #F3F5F8; }
     border-radius: 6px;
     text-decoration: none;
     font-weight: 700;
-    font-size: 17px;          /* [변경] 14 → 17 */
+    font-size: 17px;
     white-space: nowrap;
     display: inline-block;
 }
@@ -817,9 +843,9 @@ def build_card_html(rec, idx):
     lines.append('<div class="info-row row-place"><div class="info-label">장소</div><div class="info-value">' + rec["location"] + '</div></div>')
     lines.append('<div class="info-row row-content"><div class="info-label">내용</div><div class="info-value">' + content_display + '</div></div>')
     lines.append('<div class="info-row row-tip"><div class="info-label">예방수칙</div><div class="info-value"><span class="tip-text">⚠️ ' + tip_info["tip"] + '</span></div></div>')
-    # [변경] 관련법령 옆에 법제처 조문 링크 추가
+    # [변경] 예방수칙에 맞는 조문을 줄마다 표시 + 각 조문 법제처 링크
     lines.append('<div class="info-row row-law"><div class="info-label">관련법령</div><div class="info-value">'
-                 '<span class="law-text">📌 ' + tip_info["law"] + '</span>' + law_link_html(tip_info["law"]) +
+                 + law_rows_html(tip_info["laws"]) +
                  '</div></div>')
     lines.append('<div class="detail-btn-wrap"><a class="detail-btn" href="' + rec["detail_url"] + '" target="_blank">🔍 원문 자세히 보기</a></div>')
     lines.append('</div>')
@@ -858,7 +884,6 @@ if all_records:
     top_type = type_counts_recent.idxmax() if not df_recent.empty else "-"
     top_type_color = TYPE_STYLE.get(top_type, "#8E44AD")
 
-    # [추가] 최근 사고 카드와 누적 통계 사이 간격
     st.markdown('<div class="section-gap"></div>', unsafe_allow_html=True)
 
     st.markdown('<div class="section-title">📊 중대재해 사망자 발생 누적 통계 (최근 3년: ' + str(recent_years[0]) + '년~' + str(recent_years[-1]) + '년)</div>', unsafe_allow_html=True)
@@ -929,18 +954,18 @@ if all_records:
         barmode="group",
         bargap=bar_group_gap,
         bargroupgap=bar_gap,
-        font=dict(size=19),  # [변경] 18 → 19
+        font=dict(size=19),
         xaxis=dict(
-            title="", tickfont=dict(size=21, family="Arial Black"),  # [변경] 19 → 21
+            title="", tickfont=dict(size=21, family="Arial Black"),
             tickmode="array",
             tickvals=list(range(n_groups)),
             ticktext=[str(y) for y in year_group["year"]],
             range=[-0.5, n_groups - 0.5]
         ),
-        yaxis=dict(title="", tickfont=dict(size=19), range=[0, max_bar_val * 1.18]),  # [변경] 17 → 19, 위 여유 1.15 → 1.18
-        legend=dict(font=dict(size=21), orientation="h", x=1.0, xanchor="right", y=1.08, yanchor="bottom"),  # [변경] 19 → 21
-        height=440,  # [변경] 420 → 440 (글자 키운 만큼 잘림 방지)
-        margin=dict(t=60, b=10)  # [변경] t 50 → 60
+        yaxis=dict(title="", tickfont=dict(size=19), range=[0, max_bar_val * 1.18]),
+        legend=dict(font=dict(size=21), orientation="h", x=1.0, xanchor="right", y=1.08, yanchor="bottom"),
+        height=440,
+        margin=dict(t=60, b=10)
     )
     st.plotly_chart(fig_bar, use_container_width=True, config=CHART_CONFIG)
 
@@ -974,17 +999,17 @@ if all_records:
         fig_pie = px.pie(type_counts_df, names="type", values="count",
                           color="type", color_discrete_map=TYPE_STYLE, hole=0.35)
         fig_pie.update_traces(
-            textfont=dict(size=20),  # [변경] 18 → 20
+            textfont=dict(size=20),
             textinfo="percent",
             textposition="outside",
             texttemplate="%{percent}",
-            domain=dict(x=[0, 0.60])  # [변경] 0.62 → 0.60 (범례 공간 확보)
+            domain=dict(x=[0, 0.60])
         )
         fig_pie.update_layout(
-            font=dict(size=20),  # [변경] 18 → 20
-            legend=dict(font=dict(size=21), x=0.78, y=0.5, xanchor="left", yanchor="middle"),  # [변경] 17 → 21, x 0.82 → 0.78
-            height=480,  # [변경] 450 → 480
-            margin=dict(t=50, b=70, l=20, r=150)  # [변경] 잘림 방지 여백
+            font=dict(size=20),
+            legend=dict(font=dict(size=21), x=0.78, y=0.5, xanchor="left", yanchor="middle"),
+            height=480,
+            margin=dict(t=50, b=70, l=20, r=150)
         )
         st.plotly_chart(fig_pie, use_container_width=True, config=CHART_CONFIG)
 
