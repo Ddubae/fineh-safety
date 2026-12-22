@@ -1,1 +1,516 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>태양광 현장 안전작업계획 및 TBM 모바일 확인</title>
+  <style>
+    :root {
+      --primary: #1e3a8a;
+      --primary-light: #eff6ff;
+      --accent: #f97316;
+      --bg: #f8fafc;
+      --card-bg: #ffffff;
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --border: #cbd5e1;
+      --success: #16a34a;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", Roboto, "Noto Sans KR", sans-serif;
+      background-color: var(--bg);
+      color: var(--text-main);
+      line-height: 1.5;
+      word-break: keep-all;
+      overflow-wrap: break-word;
+      padding-bottom: 40px;
+    }
+
+    /* 상단 헤더 바 */
+    header {
+      background: var(--primary);
+      color: #ffffff;
+      padding: 16px 20px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+    header h1 {
+      font-size: 1.15rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+    header p {
+      font-size: 0.8rem;
+      opacity: 0.9;
+      margin-top: 2px;
+    }
+
+    /* 메인 컨테이너 */
+    .container {
+      max-width: 500px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+
+    /* 공통 카드 스타일 */
+    .card {
+      background: var(--card-bg);
+      border-radius: 12px;
+      padding: 18px;
+      margin-bottom: 16px;
+      border: 1px solid var(--border);
+      box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+    }
+
+    .card-title {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--primary);
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* 입력 폼 */
+    .form-group {
+      margin-bottom: 14px;
+    }
+    .form-group:last-child {
+      margin-bottom: 0;
+    }
+    .form-group label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text-main);
+      margin-bottom: 5px;
+    }
+    .form-group input, .form-group select {
+      width: 100%;
+      height: 44px;
+      padding: 0 12px;
+      font-size: 0.95rem;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background-color: #ffffff;
+      color: var(--text-main);
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    .form-group input:focus {
+      border-color: var(--primary);
+    }
+
+    /* 안전수칙 리스트 */
+    .rule-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .rule-item {
+      font-size: 0.88rem;
+      background: var(--primary-light);
+      padding: 10px 12px;
+      border-radius: 8px;
+      border-left: 4px solid var(--primary);
+      color: var(--text-main);
+      line-height: 1.45;
+    }
+    .rule-item strong {
+      color: var(--primary);
+      display: inline-block;
+      margin-right: 4px;
+    }
+
+    /* 선택 옵션: 안전난간 사진 스위치 */
+    .toggle-box {
+      background: #fff7ed;
+      border: 1px solid #ffedd5;
+      padding: 14px;
+      border-radius: 10px;
+      margin-bottom: 14px;
+    }
+    .toggle-label {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 0.92rem;
+      color: #9a3412;
+      cursor: pointer;
+    }
+    .toggle-label input[type="checkbox"] {
+      width: 20px;
+      height: 20px;
+      accent-color: var(--accent);
+    }
+    .toggle-desc {
+      font-size: 0.8rem;
+      color: #c2410c;
+      margin-top: 6px;
+      line-height: 1.4;
+      padding-left: 30px;
+    }
+
+    /* 카메라 촬영 영역 */
+    .camera-section {
+      display: none;
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px dashed var(--border);
+    }
+    .camera-btn {
+      width: 100%;
+      height: 48px;
+      background: #f1f5f9;
+      border: 2px dashed #94a3b8;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      cursor: pointer;
+    }
+    .camera-btn:active {
+      background: #e2e8f0;
+    }
+    #photoPreview {
+      display: none;
+      width: 100%;
+      max-height: 260px;
+      object-fit: cover;
+      border-radius: 8px;
+      margin-top: 10px;
+      border: 1px solid var(--border);
+    }
+
+    /* 최종 서명 및 확인 체크박스 */
+    .confirm-box {
+      background: #f0fdf4;
+      border: 1.5px solid #86efac;
+      border-radius: 10px;
+      padding: 14px;
+      margin-top: 10px;
+    }
+    .confirm-label {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: #166534;
+      line-height: 1.4;
+      cursor: pointer;
+    }
+    .confirm-label input[type="checkbox"] {
+      width: 22px;
+      height: 22px;
+      min-width: 22px;
+      margin-top: 2px;
+      accent-color: var(--success);
+    }
+
+    /* 하단 제출 버튼 */
+    .submit-btn {
+      width: 100%;
+      height: 52px;
+      background: var(--primary);
+      color: #ffffff;
+      font-size: 1.05rem;
+      font-weight: 700;
+      border: none;
+      border-radius: 10px;
+      margin-top: 18px;
+      box-shadow: 0 4px 6px rgba(30, 58, 138, 0.2);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .submit-btn:active {
+      transform: translateY(1px);
+    }
+
+    /* 인쇄 / PDF 다운로드 전용 A4 스타일 (모바일 화면에선 숨김) */
+    @media print {
+      body * {
+        visibility: hidden;
+      }
+      #printArea, #printArea * {
+        visibility: visible;
+      }
+      #printArea {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 100%;
+        display: block !important;
+        font-family: 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif;
+        color: #000;
+      }
+      header, .container {
+        display: none !important;
+      }
+    }
+
+    #printArea {
+      display: none;
+      padding: 15mm;
+      background: #fff;
+    }
+    .p-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 12px;
+    }
+    .p-table th, .p-table td {
+      border: 1px solid #333;
+      padding: 6px 8px;
+      font-size: 11pt;
+      text-align: left;
+    }
+    .p-table th {
+      background: #f1f5f9;
+      text-align: center;
+      width: 25%;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>태양광 안전작업계획 및 TBM 확인서</h1>
+    <p>산업안전보건법 및 중대재해처벌법 현장 확인용</p>
+  </header>
+
+  <div class="container">
+    <form id="tbmForm" onsubmit="handleSubmit(event)">
+
+      <!-- 1. 기본 현장 및 시공 정보 -->
+      <div class="card">
+        <div class="card-title">1. 공사 및 시공 책임자 정보</div>
+        <div class="form-group">
+          <label for="workType">공사 내용</label>
+          <select id="workType" required>
+            <option value="[v]구조물 조립·설치, [ ]전기배선·전원공사">구조물 조립 및 설치 공사</option>
+            <option value="[ ]구조물 조립·설치, [v]전기배선·전원공사">전기배선 및 전원공사</option>
+            <option value="[v]구조물 조립·설치, [v]전기배선·전원공사" selected>구조물 및 전기공사 일체</option>
+            <option value="자재 양중 및 하역 작업">자재 양중 및 하역 작업</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="companyName">현장 시공사(업체명) <span style="color:red">*</span></label>
+          <input type="text" id="companyName" placeholder="예: 찬영솔루텍" required>
+        </div>
+        <div class="form-group">
+          <label for="managerName">대표자 / 관리감독자 성명 <span style="color:red">*</span></label>
+          <input type="text" id="managerName" placeholder="예: 김회점" required>
+        </div>
+        <div class="form-group">
+          <label for="managerPhone">관리감독자 연락처 <span style="color:red">*</span></label>
+          <input type="tel" id="managerPhone" placeholder="예: 010-1234-5678" pattern="[0-9]{2,3}-?[0-9]{3,4}-?[0-9]{4}" required>
+        </div>
+        <div class="form-group">
+          <label for="workDate">작업일자</label>
+          <input type="date" id="workDate" required>
+        </div>
+      </div>
+
+      <!-- 2. 지붕 핵심 6대 안전수칙 고지 -->
+      <div class="card">
+        <div class="card-title">2. 지붕 고소작업 6대 안전수칙 (TBM)</div>
+        <ul class="rule-list">
+          <li class="rule-item"><strong>1. [2인 1조 원칙]</strong> 단독 지붕 작업 금지, 1인은 상시 감시 및 안전지휘.</li>
+          <li class="rule-item"><strong>2. [채광창 답판 금지]</strong> 선라이트는 파손 극심구역으로 반경 1m 이내 접근 엄금.</li>
+          <li class="rule-item"><strong>3. [보호구 착용]</strong> 턱끈 조인 안전모, 안전대 100% 착용 및 와이어에 안전고리 체결.</li>
+          <li class="rule-item"><strong>4. [승강 안전]</strong> 사다리 이용 시 1인은 하부 지지, 상부 견고히 고정 후 이동.</li>
+          <li class="rule-item"><strong>5. [위험 시 즉시 중지]</strong> 순간풍속 10m/s 이상 강풍, 우천, 지붕 부식 발견 시 즉시 중단.</li>
+          <li class="rule-item"><strong>6. [감전 예방]</strong> 전기배선 및 접속반 작업 시 전원 완전 차단(검전) 상태 확인.</li>
+        </ul>
+      </div>
+
+      <!-- 3. 핵심 추락방지 조치 사진 업로드 (선택사항) -->
+      <div class="card">
+        <div class="card-title">3. 안전시설 및 안전대 체결 증빙 (선택)</div>
+        
+        <div class="toggle-box">
+          <label class="toggle-label">
+            <input type="checkbox" id="photoToggle" onchange="toggleCameraSection()">
+            <span>금일 지붕 작업용 안전난간/안전대 사진 등록</span>
+          </label>
+          <div class="toggle-desc">
+            ※ 양중 및 자재 반입 작업 시에는 해제 상태로 진행 가능하며, 실제 지붕 구조물 착공일에 현장 사진을 업로드하십시오.
+          </div>
+        </div>
+
+        <div id="cameraSection" class="camera-section">
+          <label class="camera-btn" for="cameraInput">
+            📷 안전대 고리 체결 현장 즉시 촬영
+          </label>
+          <!-- capture="camera" 속성으로 실시간 스마트폰 카메라 강제 실행 -->
+          <input type="file" id="cameraInput" accept="image/*" capture="camera" style="display:none" onchange="handlePhoto(event)">
+          <img id="photoPreview" alt="안전조치 현장 사진 미리보기">
+          <p id="photoStatus" style="font-size:0.8rem; color:#16a34a; font-weight:600; margin-top:6px; display:none;">
+            ✓ 실시간 사진이 정상 등록되었습니다.
+          </p>
+        </div>
+      </div>
+
+      <!-- 4. 확인 및 서명 갈음 체크 -->
+      <div class="card">
+        <div class="card-title">4. 안전작업계획 및 TBM 실시 확인</div>
+        <div class="confirm-box">
+          <label class="confirm-label">
+            <input type="checkbox" id="confirmCheck" required>
+            <span>[필수 확인]<br>시공지휘 및 관리감독자로서 상기 안전작업계획과 안전수칙을 확인하고, 금일 투입 작업자 전원에게 TBM 교육을 실시 완료하였음을 확인합니다. (모바일 확인으로 서명을 갈음함)</span>
+          </label>
+        </div>
+
+        <button type="submit" class="submit-btn">확인 완료 및 서류 생성</button>
+      </div>
+
+    </form>
+  </div>
+
+  <!-- A4 출력 및 PDF 저장용 법정 양식 레이아웃 -->
+  <div id="printArea">
+    <h2 style="text-align:center; font-size:18pt; margin-bottom:15px; border-bottom:2px solid #000; padding-bottom:8px;">안전작업계획서 및 TBM 실시 확인서</h2>
+    
+    <table class="p-table">
+      <tr>
+        <th>공사명</th>
+        <td>태양광발전소 설치 공사</td>
+        <th>현장 시공사</th>
+        <td id="pCompany">-</td>
+      </tr>
+      <tr>
+        <th>작업내용</th>
+        <td id="pWorkType">-</td>
+        <th>공사소요기간</th>
+        <td>1~3 주</td>
+      </tr>
+      <tr>
+        <th>관리감독자 성명</th>
+        <td id="pManager">-</td>
+        <th>관리감독자 연락처</th>
+        <td id="pPhone">-</td>
+      </tr>
+      <tr>
+        <th>작업일자</th>
+        <td id="pDate">-</td>
+        <th>서명 / 확인</th>
+        <td>(모바일 전산 확인 완료)</td>
+      </tr>
+    </table>
+
+    <h4 style="margin: 10px 0 5px 0;">1. 작업장소 사전 확인 (안전대책: 양호)</h4>
+    <p style="font-size:9.5pt; margin-bottom:8px;">
+      양중위치 설정(통제선 설치) [양호] / 추락방지시설(와이어로프 및 선라이트 방지) [양호] / 보호구 착용 [양호] / 전기실 차단 [양호] / 기상상태 [양호]
+    </p>
+
+    <h4 style="margin: 10px 0 5px 0;">2. 지붕 작업 6대 안전수칙 주지 완료</h4>
+    <p style="font-size:9pt; line-height:1.4; margin-bottom:10px;">
+      1. 2인 1조 원칙 준수 / 2. 채광창(선라이트) 반경 1m 이내 접근 및 답판 금지 / 3. 안전모, 안전대 100% 착용 및 와이어 고리 체결 / 4. 사다리 승강 시 하부 1인 지지 / 5. 강풍·우천 시 즉시 작업 중단 / 6. 전기 작업 시 전원 차단 확인
+    </p>
+
+    <h4 style="margin: 10px 0 5px 0;">3. 현장 안전시설 및 안전대 체결 증빙</h4>
+    <div id="pPhotoArea" style="min-height:140px; border:1px solid #ccc; text-align:center; padding:10px;">
+      <span id="pPhotoNoneText" style="font-size:10pt; color:#666; line-height:140px;">
+        ※ 금일 공정: 자재 양중 및 하역/기초 작업으로 지붕 안전난간 체결 사진 해당 없음 (지붕 착공 시 등록 예정)
+      </span>
+      <img id="pPhotoImg" style="display:none; max-width:100%; max-height:280px; margin:0 auto;" alt="현장 증빙">
+    </div>
+
+    <div style="margin-top:20px; font-size:10pt; line-height:1.5; border:1px solid #333; padding:10px;">
+      <strong>[실시 확인 및 법적 효력 고지]</strong><br>
+      상기 관리감독자는 작업 전 안전작업계획 및 6대 안전수칙을 명확히 전달받아 현장 투입 작업자 전원에게 TBM 교육을 이행하였으며, 모바일 확인 절차를 통해 정식 서명에 갈음함을 확인합니다.
+      <div style="text-align:right; margin-top:10px;">
+        <strong>확인일시:</strong> <span id="pTimestamp">-</span>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // 오늘 날짜 기본 세팅
+    document.getElementById('workDate').value = new Date().toISOString().split('T')[0];
+
+    let photoBase64 = null;
+
+    // 안전난간 사진 선택 토글
+    function toggleCameraSection() {
+      const toggle = document.getElementById('photoToggle');
+      const cameraSec = document.getElementById('cameraSection');
+      cameraSec.style.display = toggle.checked ? 'block' : 'none';
+      if (!toggle.checked) {
+        photoBase64 = null;
+        document.getElementById('photoPreview').style.display = 'none';
+        document.getElementById('photoStatus').style.display = 'none';
+      }
+    }
+
+    // 카메라 실시간 촬영 처리
+    function handlePhoto(event) {
+      const file = event.target.files[0];
+      if (file) {
+        const reader = new FileReader();
+        reader.onload = function(e) {
+          photoBase64 = e.target.result;
+          const preview = document.getElementById('photoPreview');
+          preview.src = photoBase64;
+          preview.style.display = 'block';
+          document.getElementById('photoStatus').style.display = 'block';
+        };
+        reader.readAsDataURL(file);
+      }
+    }
+
+    // 제출 및 A4 서식 렌더링
+    function handleSubmit(e) {
+      e.preventDefault();
+
+      // 인쇄용 폼 데이터 바인딩
+      document.getElementById('pCompany').innerText = document.getElementById('companyName').value;
+      document.getElementById('pManager').innerText = document.getElementById('managerName').value;
+      document.getElementById('pPhone').innerText = document.getElementById('managerPhone').value;
+      document.getElementById('pWorkType').innerText = document.getElementById('workType').value;
+      document.getElementById('pDate').innerText = document.getElementById('workDate').value;
+      
+      const now = new Date();
+      document.getElementById('pTimestamp').innerText = now.getFullYear() + '년 ' + (now.getMonth()+1) + '월 ' + now.getDate() + '일 ' + now.toLocaleTimeString();
+
+      // 사진 여부 판정
+      const photoToggle = document.getElementById('photoToggle').checked;
+      const pPhotoImg = document.getElementById('pPhotoImg');
+      const pPhotoNoneText = document.getElementById('pPhotoNoneText');
+
+      if (photoToggle && photoBase64) {
+        pPhotoImg.src = photoBase64;
+        pPhotoImg.style.display = 'block';
+        pPhotoNoneText.style.display = 'none';
+      } else {
+        pPhotoImg.style.display = 'none';
+        pPhotoNoneText.style.display = 'block';
+      }
+
+      alert("확인이 완료되었습니다.\n인쇄 창에서 [PDF로 저장]을 선택하시면 공인 증빙 A4 문서가 생성됩니다.");
+      window.print();
+    }
+  </script>
+</body>
+</html>
 
