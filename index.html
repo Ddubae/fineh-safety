@@ -34,7 +34,6 @@
       padding-bottom: 40px;
     }
 
-    /* 상단 헤더 바 */
     header {
       background: var(--primary);
       color: #ffffff;
@@ -55,14 +54,12 @@
       margin-top: 2px;
     }
 
-    /* 메인 컨테이너 */
     .container {
       max-width: 500px;
       margin: 0 auto;
       padding: 16px;
     }
 
-    /* 공통 카드 스타일 */
     .card {
       background: var(--card-bg);
       border-radius: 12px;
@@ -82,7 +79,6 @@
       gap: 6px;
     }
 
-    /* 입력 폼 */
     .form-group {
       margin-bottom: 14px;
     }
@@ -112,7 +108,6 @@
       border-color: var(--primary);
     }
 
-    /* 안전수칙 리스트 */
     .rule-list {
       list-style: none;
       display: flex;
@@ -134,7 +129,6 @@
       margin-right: 4px;
     }
 
-    /* 선택 옵션: 안전난간 사진 스위치 */
     .toggle-box {
       background: #fff7ed;
       border: 1px solid #ffedd5;
@@ -164,7 +158,6 @@
       padding-left: 30px;
     }
 
-    /* 카메라 촬영 영역 */
     .camera-section {
       display: none;
       margin-top: 14px;
@@ -199,7 +192,6 @@
       border: 1px solid var(--border);
     }
 
-    /* 최종 서명 및 확인 체크박스 */
     .confirm-box {
       background: #f0fdf4;
       border: 1.5px solid #86efac;
@@ -225,7 +217,6 @@
       accent-color: var(--success);
     }
 
-    /* 하단 제출 버튼 */
     .submit-btn {
       width: 100%;
       height: 52px;
@@ -246,7 +237,6 @@
       transform: translateY(1px);
     }
 
-    /* 인쇄 / PDF 다운로드 전용 A4 스타일 (모바일 화면에선 숨김) */
     @media print {
       body * {
         visibility: hidden;
@@ -301,7 +291,6 @@
   <div class="container">
     <form id="tbmForm" onsubmit="handleSubmit(event)">
 
-      <!-- 1. 기본 현장 및 시공 정보 -->
       <div class="card">
         <div class="card-title">1. 공사 및 시공 책임자 정보</div>
         <div class="form-group">
@@ -331,7 +320,6 @@
         </div>
       </div>
 
-      <!-- 2. 지붕 핵심 6대 안전수칙 고지 -->
       <div class="card">
         <div class="card-title">2. 지붕 고소작업 6대 안전수칙 (TBM)</div>
         <ul class="rule-list">
@@ -344,7 +332,6 @@
         </ul>
       </div>
 
-      <!-- 3. 핵심 추락방지 조치 사진 업로드 (선택사항) -->
       <div class="card">
         <div class="card-title">3. 안전시설 및 안전대 체결 증빙 (선택)</div>
         
@@ -362,7 +349,6 @@
           <label class="camera-btn" for="cameraInput">
             📷 안전대 고리 체결 현장 즉시 촬영
           </label>
-          <!-- capture="camera" 속성으로 실시간 스마트폰 카메라 강제 실행 -->
           <input type="file" id="cameraInput" accept="image/*" capture="camera" style="display:none" onchange="handlePhoto(event)">
           <img id="photoPreview" alt="안전조치 현장 사진 미리보기">
           <p id="photoStatus" style="font-size:0.8rem; color:#16a34a; font-weight:600; margin-top:6px; display:none;">
@@ -371,7 +357,6 @@
         </div>
       </div>
 
-      <!-- 4. 확인 및 서명 갈음 체크 -->
       <div class="card">
         <div class="card-title">4. 안전작업계획 및 TBM 실시 확인</div>
         <div class="confirm-box">
@@ -387,7 +372,6 @@
     </form>
   </div>
 
-  <!-- A4 출력 및 PDF 저장용 법정 양식 레이아웃 -->
   <div id="printArea">
     <h2 style="text-align:center; font-size:18pt; margin-bottom:15px; border-bottom:2px solid #000; padding-bottom:8px;">안전작업계획서 및 TBM 실시 확인서</h2>
     
@@ -446,12 +430,10 @@
   </div>
 
   <script>
-    // 오늘 날짜 기본 세팅
     document.getElementById('workDate').value = new Date().toISOString().split('T')[0];
 
     let photoBase64 = null;
 
-    // 안전난간 사진 선택 토글
     function toggleCameraSection() {
       const toggle = document.getElementById('photoToggle');
       const cameraSec = document.getElementById('cameraSection');
@@ -463,7 +445,6 @@
       }
     }
 
-    // 카메라 실시간 촬영 처리
     function handlePhoto(event) {
       const file = event.target.files[0];
       if (file) {
@@ -479,11 +460,9 @@
       }
     }
 
-    // 제출 및 A4 서식 렌더링
     function handleSubmit(e) {
       e.preventDefault();
 
-      // 인쇄용 폼 데이터 바인딩
       document.getElementById('pCompany').innerText = document.getElementById('companyName').value;
       document.getElementById('pManager').innerText = document.getElementById('managerName').value;
       document.getElementById('pPhone').innerText = document.getElementById('managerPhone').value;
@@ -493,7 +472,6 @@
       const now = new Date();
       document.getElementById('pTimestamp').innerText = now.getFullYear() + '년 ' + (now.getMonth()+1) + '월 ' + now.getDate() + '일 ' + now.toLocaleTimeString();
 
-      // 사진 여부 판정
       const photoToggle = document.getElementById('photoToggle').checked;
       const pPhotoImg = document.getElementById('pPhotoImg');
       const pPhotoNoneText = document.getElementById('pPhotoNoneText');
